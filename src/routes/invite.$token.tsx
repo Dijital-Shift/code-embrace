@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Eye, BellRing, ShieldCheck } from "lucide-react";
+import { ArrowRight, Eye, BellRing, ShieldCheck } from "lucide-react";
 import { revealWatchmanAlert } from "@/lib/watchman-alert";
 import { PENDING_INVITE_KEY, encodePendingInvite, installBrowser, shouldRememberInvite } from "@/lib/app-mode";
 import { InstallGuideSheet } from "@/components/InstallWalkthrough";
@@ -216,8 +216,8 @@ function InvitePage() {
 
   const state = inviteLinkState(preview);
 
-  // First come, first served: once both seats are filled, everyone else holding the
-  // link lands here. No names, no other Paths — only how Kingdom Protocol works.
+  // Overflow visitors can start their own walk; the remembered link preserves
+  // the existing reciprocal request without exposing either Watchman's identity.
   // The owner retired this Path; the link closes with honor, not an error.
   if (state === "concluded") {
     const who = preview.ownerFirstName ?? "The sender";
@@ -232,8 +232,11 @@ function InvitePage() {
   if (state === "full") {
     return (
       <StatusCard
-        title="The Wall Is Set"
-        body={`Both seats on ${preview.ownerFirstName ?? "the sender"}'s Path are filled.`}
+        title="The Wall Is Manned"
+        body={`Both seats on ${preview.ownerFirstName ?? "the sender"}'s Path are filled. But who stands watch over yours?`}
+        invitationNote={`Create a Path of your own, then invite ${preview.ownerFirstName ?? "the sender"} to stand with you.`}
+        action={{ to: user ? "/dashboard" : "/login", label: "Walk Your Own Path" }}
+        demo={{ token, name: preview.ownerFirstName ?? "the sender" }}
         footnote={user ? { to: "/partner", label: "Already assigned? Open the app" } : undefined}
       />
     );
@@ -413,35 +416,42 @@ function StatusCard({
   body,
   action,
   footnote,
+  invitationNote,
+  demo,
 }: {
   eyebrow?: string;
   title: string;
   body: string;
-  action?: { to: "/partner" | "/login"; label: string };
+  action?: { to: "/dashboard" | "/login"; label: string };
   footnote?: { to: "/partner"; label: string };
+  invitationNote?: string;
+  demo?: { token: string; name: string };
 }) {
   return (
     <Shell>
       <div
-        className="rounded-xl border border-[#c9a84c]/40 px-6 py-8 text-center"
-        style={{ background: "linear-gradient(180deg, #161210 0%, #0f0c08 100%)", boxShadow: "0 0 40px rgba(201,168,76,0.08)" }}
+        className="kp-watch-card rounded-lg border border-action-gold-edge px-6 py-8 text-center"
       >
-        {eyebrow && <p className="text-[0.65rem] text-[#c9a84c] uppercase tracking-[0.22em] mb-3">{eyebrow}</p>}
-        <h1 className="text-2xl font-bold text-white mb-3">{title}</h1>
-        <div className="mx-auto mb-4 h-px w-12 bg-[#c9a84c]/50" />
-        <p className="text-sm text-[#b8b0a4] leading-relaxed">{body}</p>
+        {eyebrow && <p className="text-xs text-primary uppercase mb-3">{eyebrow}</p>}
+        <h1 className="kp-briefing-title text-2xl font-bold text-parchment mb-3">{title}</h1>
+        <div className="mx-auto mb-4 h-px w-12 bg-primary/50" />
+        <p className="text-sm text-secondary-foreground leading-relaxed">{body}</p>
+        {invitationNote && <p className="mt-4 text-sm text-stone leading-relaxed">{invitationNote}</p>}
         {action && (
-          <Link
-            to={action.to}
-            className="mt-6 inline-block w-full py-3 rounded-md bg-[#c9a84c] text-[#0a0800] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e5af38] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0800]"
-          >
-            {action.label}
-          </Link>
+          <Button asChild className="mt-6 w-full min-h-12 h-auto py-3 whitespace-normal font-semibold">
+            <Link to={action.to} search={action.to === "/login" ? { mode: "signup" } : {}}>
+              {action.label} <ArrowRight aria-hidden="true" />
+            </Link>
+          </Button>
         )}
       </div>
       <div className="mt-6 text-center">
         {/* The walkthrough, not the pricing page: someone holding a closed link needs to see how it works first. */}
-        <Link to="/demo" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-primary/60 bg-card px-5 text-sm font-semibold text-primary shadow-[0_0_24px_hsl(var(--primary)/0.15)] hover:border-primary focus-visible:outline-2 focus-visible:outline-primary">See how Kingdom Protocol works <span aria-hidden="true">→</span></Link>
+        <Button asChild variant={action ? "link" : "outline"} className="min-h-11 h-auto whitespace-normal text-primary">
+          <Link to="/demo" search={demo ? { invite: demo.token, name: demo.name } : {}}>
+            {action ? "Watch the briefing" : "See how Kingdom Protocol works"} <ArrowRight aria-hidden="true" />
+          </Link>
+        </Button>
         {footnote && (
           <div className="mt-4">
             <Link to={footnote.to} className="inline-flex min-h-11 items-center text-xs text-stone underline underline-offset-4">{footnote.label}</Link>

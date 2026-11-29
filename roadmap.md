@@ -1,9 +1,11 @@
 # Tasks
+- [x] Strike 1: full invitations offer Create Account / own Path and preserve the reciprocal inviter; 19 tests pass, filled-seat browser fixture verified at 390px/1280px through Create Account with inviter retained. No real full Path was available; account creation and reciprocal acceptance were not submitted.
+- [ ] Remove current Watchmen — awaiting the user's selection of all assignments or specific people; no deletion without confirmed scope.
 - [x] Break-test fixes: public Path Library + homepage preview of all 36 Paths; "Start free" opens Create Account; FAQ invite/pay/Sabbath/cancel copy; "nothing charged unless you choose a plan"; up-to-10 wording; silent day counts as Fallen. 134 tests pass; verified at phone width signed out.
 - [ ] Publish a support email in the footer and legal pages — waiting on the user to confirm the real address.
 - [x] Phase 1: links no longer expire (shared link, first two accept); full Path shows "The Watch Is Set"; closed cards drop the eyebrow and point to How It Works; Dashboard phone card gets a "Watch 10-second install guide" button. Feedback box already matched Send Scripture. 118 tests pass, build OK; filled and expired invite pages verified on a phone-size browser.
 - [ ] Verify the shared link with two real people accepting, and the Dashboard install button on a real phone — preview has no signed-in account for you.
-- [ ] Phase 2: "Walk Your Own Path" after a full link, then ask the new member to invite the person who sent the link; owner accepts in The Watch.
+- [x] Phase 2: full-link "Walk Your Own Path" door reuses the existing reciprocal request on custom Paths; new-member and owner acceptance require real-account verification.
 - [x] Show "Invite sent — awaiting Watchman" and pending pips on Path list cards; move the referral link off the Dashboard into a Settings dialog with a "Not for adding a Watchman" warning. 98 tests pass, build OK.
 - [ ] Check the new Path card status and Settings referral dialog on a signed-in account — preview sign-in has no matching account; requires the user to sign into the preview.
 - [x] Add clear open/close chevron and bottom Collapse to encouragement cards; label late confessions "Breach declared after check-in" in Watchman push, alert history, and The Watch card. 90 tests pass.
