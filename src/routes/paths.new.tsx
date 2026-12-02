@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createLane, listMyLanes, getPathStartOptions } from "@/lib/api.functions";
+import { createLane, getPathStartOptions } from "@/lib/api.functions";
 import { AppLayout } from "@/components/AppLayout";
 import { AccessGate } from "@/components/AccessBanner";
 import { getPathTemplate } from "@/lib/path-templates";
@@ -39,14 +39,12 @@ function NewLane() {
   const [startChoice, setStartChoice] = useState<'today' | 'tomorrow' | null>(null);
   const selectedStart = startChoice ?? startOptions?.defaultStart ?? 'tomorrow';
   const selectedStartDate = selectedStart === 'tomorrow' ? startOptions?.tomorrow : startOptions?.today;
-  const listFn = useServerFn(listMyLanes);
-  const { data: existingLanes } = useQuery({ queryKey: ["lanes"], queryFn: () => listFn() });
 
   const tpl = templateId ? getPathTemplate(templateId) : undefined;
 
-  // Default tab: library when user has no lanes yet, else custom — unless ?template= is set.
+  // Discovery comes first unless arriving with a selected template.
   const [tab, setTab] = useState<"library" | "custom">(
-    tpl ? "custom" : (existingLanes && existingLanes.length > 0 ? "custom" : "library"),
+    tpl ? "custom" : "library",
   );
 
   // If we land with a template id, prefill + show custom form.
@@ -128,34 +126,32 @@ function NewLane() {
     }
   }
 
-  const inputCls = "px-4 py-3 bg-[#111] border border-[#222] rounded-md text-white outline-none w-full";
+  const inputCls = "px-4 py-3 bg-card border border-border rounded-md text-foreground outline-none w-full";
 
   return (
     <div>
       <SubpageHeader title="New Path" link={{ to: "/paths" }} />
 
       {/* Tabs */}
-      <div className="flex gap-2 mb-6 p-1 rounded-lg border border-[#222] bg-[#0d0a06] w-fit">
+      <div className="grid grid-cols-2 gap-2 mb-6 p-1 rounded-lg border border-border bg-card">
         {(["library", "custom"] as const).map((t) => (
-          <button
+          <Button
             key={t}
             type="button"
             onClick={() => setTab(t)}
-            className="px-4 py-2 rounded-md text-xs font-semibold transition-colors"
-            style={{
-              background: tab === t ? "#c9a84c" : "transparent",
-              color: tab === t ? "#000" : "#888",
-            }}
+            variant={tab === t ? "default" : "ghost"}
+            aria-pressed={tab === t}
+            className="min-h-11 px-3 py-2 text-xs font-semibold whitespace-normal"
           >
             {t === "library" ? "Pick from library" : "Custom path"}
-          </button>
+          </Button>
         ))}
       </div>
 
       {tab === "library" ? (
         <div className="flex flex-col gap-8">
           <p className="text-sm text-[#b8b0a4] max-w-xl">
-            Scripture-backed paths. Tap one to prefill the form — edit before creating.
+            Choose one Path. Its Scripture and boundary are already filled in.
           </p>
           <PathCategoryAccordion
             renderCard={(t) => (
@@ -175,9 +171,9 @@ function NewLane() {
               <p className="text-xs text-[#c9a84c]">
                 Starting from library: <strong>{tpl.title}</strong>
               </p>
-              <button type="button" onClick={clearTemplate} className="text-[0.7rem] text-[#b8b0a4] underline">
+              <Button variant="link" type="button" onClick={clearTemplate} className="text-xs text-stone">
                 Clear template
-              </button>
+              </Button>
             </div>
           )}
 
@@ -187,42 +183,47 @@ function NewLane() {
               {(["avoid", "complete"] as const).map((t) => {
                 const locked = !!tpl && laneType !== t;
                 return (
-                  <button
+                  <Button
                     key={t}
                     type="button"
                     disabled={!!tpl}
                     onClick={() => setLaneType(t)}
-                    className="flex-1 flex flex-col gap-1 p-3.5 rounded-md text-left disabled:cursor-not-allowed"
-                    style={{ border: `1px solid ${laneType === t ? (t === "complete" ? "#4ade80" : "#f87171") : "#222"}`, background: laneType === t ? (t === "complete" ? "#0c2010" : "#1a0a0a") : "#161210", color: laneType === t ? (t === "complete" ? "#6ee7a0" : "#f87171") : "#666", opacity: locked ? 0.4 : 1 }}
+                    variant="outline"
+                    aria-pressed={laneType === t}
+                    className={`h-auto min-h-24 flex-1 items-start flex flex-col gap-1 p-3.5 text-left whitespace-normal disabled:cursor-not-allowed ${laneType === t ? (t === "complete" ? "border-history-held bg-history-held/10 text-history-held" : "border-destructive bg-destructive/10 text-destructive") : "border-border bg-card text-stone"} ${locked ? "opacity-40" : ""}`}
                   >
                     <strong>{t === "avoid" ? "Flee" : "Pursue"}</strong>
                     <span className="text-[0.8rem] font-normal text-[#9e968a]">
                       {t === "avoid" ? "Something you don't want to do" : "Something you want to do"}
                     </span>
-                  </button>
+                  </Button>
                 );
               })}
             </div>
             {tpl && <p className="text-[0.8rem] text-[#9e968a]">Set by the library path. To choose your own, clear the template.</p>}
           </div>
 
+          <div className="border-y border-action-gold-edge bg-action-edit px-4 py-3 text-sm text-stone">
+            <p><strong className="text-parchment">One habit per Path.</strong> Keep drinking and pornography on separate Paths.</p>
+            <p className="mt-1"><strong className="text-parchment">One daily answer.</strong> Did you uphold this specific commitment?</p>
+          </div>
           <div className="flex flex-col gap-2">
-            <label className="text-sm font-semibold text-[#ded8cc]">What's the path?</label>
+            <label className="text-sm font-semibold text-[#ded8cc]">Path name</label>
             <input required maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)}
-              placeholder={laneType === "avoid" ? "e.g. No alcohol" : "e.g. Daily workout"} className={inputCls} />
+              placeholder={laneType === "avoid" ? "e.g. No Drunkenness" : "e.g. Daily Exercise"} className={inputCls} />
           </div>
 
           <div className="flex flex-col gap-2">
             <label className="text-sm font-semibold text-[#ded8cc]">Description <span className="text-[#948d80]">(optional)</span></label>
-            <AutoTextarea maxLength={300} value={description} onChange={setDescription} placeholder="Add context or rules..." />
+            <AutoTextarea maxLength={300} value={description} onChange={setDescription} placeholder="Define what counts as keeping this one commitment." />
           </div>
 
           <div className="flex flex-col gap-2">
             <label className="text-sm font-semibold text-[#ded8cc]">
-              Notes <span className="text-[#948d80]">(optional — your watchman will see these)</span>
+              Boundary notes <span className="text-[#948d80]">(optional — your Watchmen see these)</span>
             </label>
-            <AutoTextarea maxLength={500} value={notes} onChange={setNotes} placeholder="e.g. 'No fried foods', 'Ends Friday 6pm', 'Liquids only'" />
-            <p className="text-[0.8rem] text-[#9e968a]">Honest context helps your watchman walk this with you, not guess at it.</p>
+            <AutoTextarea maxLength={500} value={notes} onChange={setNotes} placeholder="e.g. 'Exercise means a 20-minute walk or workout.'" />
+            <p className="text-sm text-stone">Clarify this Path’s boundary—not a list of other struggles.</p>
           </div>
 
           <ScriptureFields values={[s1, s2, s3]} setValues={[setS1, setS2, setS3]} title={title} description={description} />

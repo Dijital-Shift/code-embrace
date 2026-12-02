@@ -1,5 +1,8 @@
 import { useRef, useState, useLayoutEffect, useEffect } from "react";
 import { PATH_CATEGORIES, PATH_TEMPLATES, type PathTemplate } from "@/lib/path-templates";
+import { searchPaths } from "@/lib/path-discovery";
+import { Search, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const CAT_KEY = "kp-library-cat";
 
@@ -30,6 +33,7 @@ export function PathCategoryAccordion({
   renderCard: (template: PathTemplate) => React.ReactNode;
 }) {
   const [openCat, setOpenCat] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
   const gridRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const pendingScroll = useRef(false);
@@ -82,18 +86,22 @@ export function PathCategoryAccordion({
   }
 
   const items = openCat ? PATH_TEMPLATES.filter((t) => t.category === openCat) : [];
+  const searching = query.trim().length > 0;
+  const results = searching ? searchPaths(query) : items;
 
   return (
     <div>
+      <div className="relative mb-3">
+        <Search className="absolute left-3 top-3.5 size-4 text-primary" aria-hidden="true" />
+        <input type="search" aria-label="Search Paths" placeholder="Search Paths: alcohol, prayer, weed…" value={query} onChange={(e) => setQuery(e.target.value)} className="min-h-12 w-full rounded-md border border-action-gold-edge bg-card pl-10 pr-12 text-sm text-foreground placeholder:text-stone [&::-webkit-search-cancel-button]:appearance-none" />
+        {query && <Button variant="ghost" size="icon" aria-label="Clear search" className="absolute right-1 top-1 size-10 text-stone" onClick={() => setQuery("")}><X /></Button>}
+      </div>
+      {!searching && <>
       <div
         ref={gridRef}
-        className="kp-cat-sticky z-20 -mx-4 px-4 pt-3 pb-3 grid grid-cols-2 md:grid-cols-4 gap-2"
+        className="kp-cat-sticky z-20 -mx-4 px-4 pt-3 pb-3 grid grid-cols-2 md:grid-cols-4 gap-2 bg-background/90 backdrop-blur border-b border-border"
         style={{
           top: stickyTop,
-          background: "rgba(10,8,0,0.9)",
-          backdropFilter: "blur(12px)",
-          WebkitBackdropFilter: "blur(12px)",
-          borderBottom: "1px solid #2a2518",
         }}
       >
         {PATH_CATEGORIES.map((cat) => {
@@ -101,46 +109,42 @@ export function PathCategoryAccordion({
           if (count === 0) return null;
           const active = openCat === cat;
           return (
-            <button
+            <Button
               key={cat}
               type="button"
               onClick={() => select(cat)}
               aria-pressed={active}
-              className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg border text-left transition-colors"
-              style={{
-                borderColor: active ? "#c9a84c" : "#2a2518",
-                background: active ? "rgba(201,168,76,0.12)" : "#120f0d",
-                boxShadow: active ? "0 0 12px rgba(201,168,76,0.15)" : "none",
-              }}
+              variant="outline"
+              className={`h-auto flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg border text-left transition-colors ${active ? "border-primary bg-accent text-parchment" : "border-border bg-card text-stone"}`}
             >
               <span
-                className="text-xs uppercase tracking-[0.06em] font-medium truncate"
-                style={{ color: active ? "#e8d9a8" : "#d6cfc2" }}
+                className="text-xs font-medium whitespace-normal"
               >
                 {cat}
               </span>
               <span
-                className="text-[0.68rem] tabular-nums shrink-0"
-                style={{ color: active ? "#c9a84c" : "#8a8276" }}
+                className="text-xs tabular-nums shrink-0 text-primary"
               >
                 {count}
               </span>
-            </button>
+            </Button>
           );
         })}
       </div>
+      </>}
 
-      {openCat ? (
+      {searching || openCat ? (
         <div ref={contentRef} className="mt-4">
-          <p className="text-[0.68rem] uppercase tracking-[0.16em] text-[#c9a84c] font-semibold mb-3">
-            {openCat} · {items.length} {items.length === 1 ? "Path" : "Paths"}
+          <p aria-live="polite" className="text-xs text-primary font-semibold mb-3">
+            {searching ? "Search results" : openCat} · {results.length} {results.length === 1 ? "Path" : "Paths"}
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {items.map((t) => renderCard(t))}
+            {results.map((t) => renderCard(t))}
           </div>
+          {results.length === 0 && <p className="py-5 text-sm text-stone">No matching Paths. Try another word or clear the search.</p>}
         </div>
       ) : (
-        <p className="mt-4 text-xs text-[#8a8276] text-center">Tap a category to see its Paths.</p>
+        <p className="mt-4 text-xs text-stone text-center">Tap a category to see its Paths.</p>
       )}
     </div>
   );

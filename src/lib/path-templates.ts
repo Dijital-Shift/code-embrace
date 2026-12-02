@@ -22,7 +22,7 @@ export const PATH_TEMPLATES: PathTemplate[] = [
   {
     id: "meditate-scripture",
     category: "Devotion",
-    title: "Meditate on Scripture Daily",
+    title: "Daily Scripture",
     description: "Read and meditate on the Word day and night.",
     lane_type: "complete",
     support_scripture: [
@@ -33,7 +33,7 @@ export const PATH_TEMPLATES: PathTemplate[] = [
   {
     id: "pray-three-times-daily",
     category: "Devotion",
-    title: "Pray Three Times a Day",
+    title: "Pray 3x Daily",
     description: "Evening, morning, and noon — kneel and pray.",
     lane_type: "complete",
     support_scripture: [
@@ -69,7 +69,7 @@ export const PATH_TEMPLATES: PathTemplate[] = [
   {
     id: "worship",
     category: "Devotion",
-    title: "Daily Praise & Worship",
+    title: "Daily Worship",
     description: "Set aside time each day to bow before the Lord, sing or speak His praise, and magnify Him — alone or with the assembly.",
     lane_type: "complete",
     support_scripture: [
@@ -80,7 +80,7 @@ export const PATH_TEMPLATES: PathTemplate[] = [
   {
     id: "keep-silence",
     category: "Devotion",
-    title: "Keep Silence — Be Still, Slow to Speak",
+    title: "Keep Silence",
     description: "Hold your tongue. Be still and know He is God.",
     lane_type: "complete",
     support_scripture: [
@@ -92,7 +92,7 @@ export const PATH_TEMPLATES: PathTemplate[] = [
   {
     id: "confess-your-faults",
     category: "Devotion",
-    title: "Examine Your Heart — Confess Quickly",
+    title: "Confess Quickly",
     description: "Examine your heart before God daily. If you stumbled or wronged someone, confess it to God and the one you wronged, and make it right without delay.",
     lane_type: "complete",
     support_scripture: [
@@ -114,7 +114,7 @@ export const PATH_TEMPLATES: PathTemplate[] = [
   {
     id: "exercise-daily",
     category: "Body",
-    title: "Strengthen the Body Daily",
+    title: "Daily Physical Training",
     description: "Train, exercise, or move with intention today — walk, lift, run, or stretch. Discipline the temple God gave you.",
     lane_type: "complete",
     support_scripture: [
@@ -125,7 +125,7 @@ export const PATH_TEMPLATES: PathTemplate[] = [
   {
     id: "no-gluttony",
     category: "Body",
-    title: "Eat with Self-Control (No Gluttony)",
+    title: "No Gluttony",
     description: "No overeating, binge eating, or mindless snacking. Eat with discipline and gratitude, and stop before excess.",
     lane_type: "avoid",
     support_scripture: [
@@ -136,7 +136,7 @@ export const PATH_TEMPLATES: PathTemplate[] = [
   {
     id: "guard-sleep",
     category: "Body",
-    title: "Rise Early — Guard Sleep",
+    title: "Guard Sleep",
     description: "Rise a great while before day to pray. Love not sloth.",
     lane_type: "complete",
     support_scripture: [
@@ -149,7 +149,7 @@ export const PATH_TEMPLATES: PathTemplate[] = [
   {
     id: "no-fornication",
     category: "Purity",
-    title: "No Fornication — Flee Youthful Lusts",
+    title: "No Fornication",
     description: "No sexual immorality — no sex outside marriage and no impure physical intimacy. Keep your body holy.",
     lane_type: "avoid",
     support_scripture: [
@@ -161,8 +161,8 @@ export const PATH_TEMPLATES: PathTemplate[] = [
   {
     id: "no-lustful-looking",
     category: "Purity",
-    title: "No Pornography / Lustful Looking",
-    description: "No pornography, explicit media, or lingering lustful looks. Keep a covenant with your eyes.",
+    title: "No Pornography",
+    description: "No pornography, explicit media, or lingering lustful looks. Guard what you look at.",
     lane_type: "avoid",
     support_scripture: [
       "Whosoever looketh on a woman to lust after her hath committed adultery with her already in his heart. — Matthew 5:28 (KJV)",
@@ -172,7 +172,7 @@ export const PATH_TEMPLATES: PathTemplate[] = [
   {
     id: "modesty-in-dress-and-demeanor",
     category: "Purity",
-    title: "No Immodesty in Dress or Demeanor",
+    title: "Dress Modestly",
     description: "No revealing clothing, flaunting, or showy attention-seeking. Adorn the hidden man of the heart, not outward costly array.",
     lane_type: "avoid",
     support_scripture: [
@@ -196,7 +196,7 @@ export const PATH_TEMPLATES: PathTemplate[] = [
   {
     id: "no-drugs-sorcery",
     category: "Substances",
-    title: "No Drugs / Sorcery (Pharmakeia)",
+    title: "No Drugs",
     description: "No illegal drugs, narcotics, misused or unprescribed pills, psychedelics, or any mind-altering substance. No chemical escape from a sober mind.",
     lane_type: "avoid",
     support_scripture: [
@@ -242,7 +242,7 @@ export const PATH_TEMPLATES: PathTemplate[] = [
   {
     id: "no-corrupt-speech",
     category: "Speech",
-    title: "No Cursing / Corrupt Speech",
+    title: "No Cursing",
     description: "No profanity, crude or vulgar talk, slurs, or taking the Lord's name in vain. Let your words minister grace.",
     lane_type: "avoid",
     support_scripture: [
@@ -253,7 +253,7 @@ export const PATH_TEMPLATES: PathTemplate[] = [
   {
     id: "no-gossip",
     category: "Speech",
-    title: "No Gossip / Talebearing",
+    title: "No Gossip",
     description: "No gossip, rumors, or discussing someone's private faults behind their back — in person, by text, or online.",
     lane_type: "avoid",
     support_scripture: [
@@ -264,7 +264,7 @@ export const PATH_TEMPLATES: PathTemplate[] = [
   {
     id: "speak-life",
     category: "Speech",
-    title: "Speak Life — Encourage Daily",
+    title: "Encourage Daily",
     description: "Death and life are in the power of the tongue. Use it to build up.",
     lane_type: "complete",
     support_scripture: [
@@ -276,7 +276,7 @@ export const PATH_TEMPLATES: PathTemplate[] = [
   {
     id: "no-foolish-jesting",
     category: "Speech",
-    title: "No Foolish Talking or Jesting",
+    title: "No Coarse Jesting",
     description: "Put away coarse jesting and biting words that wound.",
     lane_type: "avoid",
     support_scripture: [
@@ -300,7 +300,7 @@ export const PATH_TEMPLATES: PathTemplate[] = [
   {
     id: "rule-your-spirit",
     category: "Mind",
-    title: "Rule Your Spirit (No Unchecked Anger)",
+    title: "No Unchecked Anger",
     description: "No yelling, outbursts, slammed doors, road rage, or venting in wrath. Be slow to anger and keep command of your spirit.",
     lane_type: "avoid",
     support_scripture: [
@@ -311,7 +311,7 @@ export const PATH_TEMPLATES: PathTemplate[] = [
   {
     id: "cast-your-care",
     category: "Mind",
-    title: "Cast Your Care — No Dwelling in Worry",
+    title: "No Dwelling in Worry",
     description: "Bring the care to God instead of turning it over all day.",
     lane_type: "avoid",
     support_scripture: [
@@ -333,7 +333,7 @@ export const PATH_TEMPLATES: PathTemplate[] = [
   {
     id: "read-daily",
     category: "Mind",
-    title: "Read Daily — Cultivate the Mind",
+    title: "Read Daily",
     description: "Read from a book every day — sharpen your understanding, grow in wisdom, and build the discipline of learning.",
     lane_type: "complete",
     support_scripture: [
@@ -357,7 +357,7 @@ export const PATH_TEMPLATES: PathTemplate[] = [
   {
     id: "contentment",
     category: "Stewardship",
-    title: "Contentment (No Covetousness)",
+    title: "No Covetousness",
     description: "Be content with such things as ye have. Refuse envy, greed, and murmuring over what you do not have.",
     lane_type: "avoid",
     support_scripture: [
@@ -374,7 +374,7 @@ export const PATH_TEMPLATES: PathTemplate[] = [
   {
     id: "forgive-quickly",
     category: "Heart & Action",
-    title: "No Grudges — No Sundown Anger",
+    title: "No Grudges",
     description: "No grudges held, no offense left to simmer. Forgive and settle it before the sun goes down.",
     lane_type: "avoid",
     support_scripture: [
@@ -385,7 +385,7 @@ export const PATH_TEMPLATES: PathTemplate[] = [
   {
     id: "serve-the-afflicted",
     category: "Heart & Action",
-    title: "Daily Mercy for the Afflicted",
+    title: "Show Mercy Daily",
     description: "Reach out to someone sick, lonely, grieving, or in need today — a call, a text, a meal, a gift, a prayer, or a visit.",
     lane_type: "complete",
     support_scripture: [
@@ -396,7 +396,7 @@ export const PATH_TEMPLATES: PathTemplate[] = [
   {
     id: "honor-parents",
     category: "Heart & Action",
-    title: "Honor Your Father and Mother",
+    title: "Honor Your Parents",
     description: "Honor them today — reach out, speak love, or show respect. If they have passed or are absent, speak well of them and honor their memory.",
     lane_type: "complete",
     support_scripture: [
@@ -407,7 +407,7 @@ export const PATH_TEMPLATES: PathTemplate[] = [
   {
     id: "work-as-unto-the-lord",
     category: "Heart & Action",
-    title: "Work as unto the Lord (No Slothfulness)",
+    title: "Work Diligently",
     description: "Whatsoever ye do, do it heartily, as to the Lord.",
     lane_type: "complete",
     support_scripture: [

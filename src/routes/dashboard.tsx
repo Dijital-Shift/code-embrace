@@ -18,6 +18,7 @@ import { dashboardOptions } from "@/lib/app-page-queries";
 import { RecentTrail } from "@/components/RecentTrail";
 import { buildTrail } from "@/lib/recent-trail";
 import { pathIsDue } from "@/lib/path-start";
+import { FirstPathIntake } from "@/components/FirstPathIntake";
 
 
 export const Route = createFileRoute("/dashboard")({
@@ -36,6 +37,7 @@ function Dashboard() {
   const fn = useServerFn(getDashboard);
   const { data, isLoading } = useQuery(dashboardOptions(fn));
   const [starterVisible, setStarterVisible] = useState(false);
+  const [intakeVisible, setIntakeVisible] = useState(false);
   const [openLane, setOpenLane] = useState<string | null>(null);
   // Snapshot the words when opened so the modal survives the refetch that clears them.
   const [openWords, setOpenWords] = useState<Word[]>([]);
@@ -141,7 +143,8 @@ function Dashboard() {
 
       <AccessBanner />
 
-      <RoleBriefing role="walker" />
+      <FirstPathIntake titles={lanes.map((l) => l.title)} onVisibilityChange={setIntakeVisible} />
+      {!intakeVisible && <RoleBriefing role="walker" />}
       {((data as any)?.completedCourses ?? []).map((c: { lane_id: string; title: string; ends_at: string; held: number; breached: number; silent: number; sabbath: number }) => (
         <Link key={c.lane_id} to="/paths/$id" params={{ id: c.lane_id }} search={{ newlyCreated: false }}
           className="block mb-5 p-4 rounded-xl border border-[#c9a84c]/50 no-underline active:scale-[0.99] transition-transform"

@@ -39,3 +39,4 @@
 - The Path Library route is public: signed-in members get the app shell, visitors get a guest header and cards that open Create Account; homepage previews read the same path-templates data so counts and titles never drift.
 - "Start free" links pass `mode=signup` to /login through the client-safe login-mode helper so first-time visitors land on Create Account, never "Welcome back".
 - Full-invite recruitment reuses account referral capture and signup routing; it never automatically assigns a Watchman.
+- Intake/search share rules to avoid drift.
