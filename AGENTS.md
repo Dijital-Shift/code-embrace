@@ -35,8 +35,8 @@
 - The How It Works loop is a coded, client-only phone walkthrough sequenced by the pure covenant-loop helper and reusing real alert copy helpers, so it stays mute-proof, cheap, and in sync with shipped wording.
 - Invite links stay open until the Path is full or the owner cancels; the client-safe invite-link helper decides both what a link shows and whether a used link stays open, so one link can be shared first-come-first-served without exceeding two seats.
 - Path cards draw Watchman seats only through the client-safe seatPips helper (always two pips), and invite "Sent to" names live in an owner-only column never returned by the public preview, so stale links never inflate the card and invitees never see private notes.
-- Reciprocal watch requests are lane_invites addressed by invitee_id; the client-safe watch-referral helper decides when "Invite {name}" appears (never on the starter Path), acceptance reuses acceptLaneInvite seat/pair limits, and declines stay silent to the owner.
+- Reciprocal watch requests are lane_invites addressed by invitee_id; watch-referral decides offers for all chosen Paths, including Send Scripture; acceptance reuses acceptLaneInvite seat/pair limits and declines stay silent.
 - The Path Library route is public: signed-in members get the app shell, visitors get a guest header and cards that open Create Account; homepage previews read the same path-templates data so counts and titles never drift.
 - "Start free" links pass `mode=signup` to /login through the client-safe login-mode helper so first-time visitors land on Create Account, never "Welcome back".
 - Full-invite recruitment reuses account referral capture and signup routing; it never automatically assigns a Watchman.
-- Intake/search share rules to avoid drift.
+- Intake/search/demo share rules; signup seeds no Paths (voluntary choice).

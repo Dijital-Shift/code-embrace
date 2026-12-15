@@ -25,6 +25,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           breach_explanation?: string | null
           checkin_date?: string
@@ -73,6 +74,7 @@ export type Database = {
           status: string
           template_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -105,6 +107,7 @@ export type Database = {
           transactional_email_ttl_minutes: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auth_email_ttl_minutes?: number
           batch_size?: number
@@ -133,6 +136,7 @@ export type Database = {
           token: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -161,6 +165,7 @@ export type Database = {
           read_at: string | null
           watchman_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           checkin_id?: string | null
@@ -209,6 +214,7 @@ export type Database = {
           rating: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string
@@ -242,6 +248,7 @@ export type Database = {
           status: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           accepted_by?: string | null
@@ -297,6 +304,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -360,6 +368,7 @@ export type Database = {
           status: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           acknowledged_at?: string | null
           channel?: string | null
@@ -420,6 +429,7 @@ export type Database = {
           watchman_email: string
           watchman_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -477,6 +487,7 @@ export type Database = {
           user_id: string
           watch_referral_token: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bedtime?: string
@@ -530,6 +541,7 @@ export type Database = {
           p256dh: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -564,6 +576,7 @@ export type Database = {
           referred_user_id: string
           referrer_id: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -589,6 +602,7 @@ export type Database = {
           referred_user_id: string | null
           referrer_id: string
         }
+        ComputedFields: never
         Insert: {
           claimed_at?: string | null
           code: string
@@ -623,6 +637,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cancel_at_period_end?: boolean | null
           created_at?: string | null
@@ -663,6 +678,7 @@ export type Database = {
           metadata: Json | null
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -686,6 +702,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string

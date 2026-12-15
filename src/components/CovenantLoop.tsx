@@ -1,11 +1,14 @@
 import * as React from "react";
 import {
-  BellRing, Check, Eye, MessageSquare, Pause, Phone, Play, Plus, RotateCcw, Send, Shield, ShieldAlert, Users, Maximize2, X,
+  BellRing, Check, Eye, MessageSquare, Pause, Phone, Play, RotateCcw, Send, Shield, ShieldAlert, Users, Maximize2, X,
 } from "lucide-react";
 import { Drawer as DrawerPrimitive } from "vaul";
 import { cn } from "@/lib/utils";
 import { breachAlertCopy } from "@/lib/watchman-alert";
 import { LOOP_BEATS, loopFrameMs, loopFrameRole, nextLoopPosition, type LoopPosition } from "@/lib/covenant-loop";
+
+import { FIRST_PATH_IDS } from "@/lib/path-discovery";
+import { PATH_TEMPLATES } from "@/lib/path-templates";
 
 const CREST = "/kingdom-protocol-logo.png";
 const WALKER = "David";
@@ -14,7 +17,7 @@ const PATH = "No Fornication";
 const NOTE = "Put myself in a situation I shouldn't have. Not hiding it.";
 
 const COPY: Record<(typeof LOOP_BEATS)[number]["id"], { label: string; title: string; body: string }> = {
-  create: { label: "Create", title: "Create a Path", body: "Choose Pursue or Flee, name it, and anchor it in Scripture." },
+  create: { label: "Create", title: "Create a Path", body: "Choose one thing to stop or do. One tap creates your Path with Scripture included." },
   invite: { label: "Invite", title: "Invite your Watchman", body: "Send one link. They accept with one tap." },
   checkin: { label: "Check in", title: "Check in each night", body: "Green if you held. Red if you breached, then say what happened." },
   alarm: { label: "Alarm", title: "Your Watchman is alerted", body: "A breach, or two silent days, sounds the alarm on their phone." },
@@ -26,9 +29,13 @@ const TAP = "ring-2 ring-primary ring-offset-2 ring-offset-background motion-saf
 /** Five-beat looping phone walkthrough of the whole accountability loop, drawn in the app's own tokens. */
 export function CovenantLoop() {
   const [pos, setPos] = React.useState<LoopPosition>({ beat: 0, frame: 0 });
-  const [playing, setPlaying] = React.useState(true);
+  const [playing, setPlaying] = React.useState(false);
   const [tick, setTick] = React.useState(0);
   const [theater, setTheater] = React.useState(false);
+
+  React.useEffect(() => {
+    setPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
 
   React.useEffect(() => {
     if (!playing) return;
@@ -223,42 +230,30 @@ function Screen({ beat, frame }: { beat: (typeof LOOP_BEATS)[number]["id"]; fram
 }
 
 function CreateFrame({ frame }: { frame: number }) {
-  if (frame === 0) {
-    return (
-      <div>
-        <AppBar title="Paths" />
-        {["Read Scripture Daily", "Rise Early"].map((t) => (
-          <div key={t} className="mb-2 rounded-lg border border-border bg-card px-3 py-2 text-[11px] text-stone">{t}</div>
-        ))}
-        <div className={cn("mt-3 flex items-center justify-center gap-1.5 rounded-lg bg-primary py-2.5 text-[11px] font-bold text-primary-foreground", TAP)}>
-          <Plus className="h-3.5 w-3.5" aria-hidden="true" /> New Path
-        </div>
+  if (frame === 2) {
+    return <div className="space-y-3">
+      <AppBar title="Your Path" />
+      <PathHeader />
+      <div className="flex items-center gap-2 rounded-lg border border-primary/30 bg-card p-3 text-[11px] text-primary">
+        <Check className="h-4 w-4 shrink-0" aria-hidden="true" /> Your Path is ready.
       </div>
-    );
+      <p className="text-[10px] text-parchment">Check in honestly each night. Invite your Watchman when you are ready.</p>
+    </div>;
   }
-  return (
-    <div className="space-y-2.5">
-      <AppBar title="New Path" />
-      <div className="grid grid-cols-2 gap-2">
-        <div className="rounded-md border border-border bg-card py-2 text-center text-[10px] font-bold uppercase tracking-wider text-stone">Pursue</div>
-        <div className={cn("rounded-md border border-history-breach bg-history-breach/10 py-2 text-center text-[10px] font-bold uppercase tracking-wider text-history-breach", frame === 1 && TAP)}>Flee</div>
+  return <div className="space-y-1">
+    <AppBar title="Kingdom Protocol" />
+    <div className="text-center text-[12px] font-semibold text-parchment">What do you want to work on?</div>
+    <p className="text-center text-[9px] text-stone">Choose one Path to begin.</p>
+    {(["avoid", "complete"] as const).map((type) => <div key={type}>
+      <div className={cn("mb-1 text-[9px] font-semibold", type === "avoid" ? "text-history-breach" : "text-history-held")}>{type === "avoid" ? "Flee · Something to stop" : "Pursue · Something to do"}</div>
+      <div className="grid grid-cols-2 gap-1">
+        {PATH_TEMPLATES.filter((t) => FIRST_PATH_IDS.includes(t.id) && t.lane_type === type).map((t) => <div key={t.id} className={cn("flex min-h-6 items-center justify-center rounded-md border border-border bg-card px-1 py-0.5 text-center text-[9px] font-semibold leading-tight text-parchment", t.title === PATH && TAP)}>
+          {frame === 1 && t.title === PATH ? "Creating…" : t.title}
+        </div>)}
       </div>
-      <div className="rounded-md border border-border bg-card px-2.5 py-1.5">
-        <div className="text-[8px] uppercase tracking-wider text-stone">Path</div>
-        <div className="text-[11px] text-foreground">{PATH}</div>
-      </div>
-      <div className="rounded-md border border-primary/30 bg-card px-2.5 py-1.5">
-        <div className="text-[8px] uppercase tracking-wider text-primary">Scripture (KJV)</div>
-        <div className="text-[10px] italic leading-snug text-parchment">"Flee fornication." — 1 Corinthians 6:18</div>
-      </div>
-      <div className="flex gap-1">
-        {["30d", "60d", "90d"].map((d) => (
-          <span key={d} className={cn("rounded-full border px-2 py-0.5 text-[9px]", d === "90d" ? "border-primary text-primary" : "border-border text-stone")}>{d}</span>
-        ))}
-      </div>
-      <div className={cn("rounded-lg bg-primary py-2 text-center text-[11px] font-bold text-primary-foreground", frame === 2 && TAP)}>Create Path</div>
-    </div>
-  );
+    </div>)}
+    <div className="flex justify-between border-t border-border pt-1 text-[9px]"><span className="text-primary">See all Paths</span><span className="text-stone">Not now</span></div>
+  </div>;
 }
 
 function PathHeader({ watchman }: { watchman?: boolean }) {

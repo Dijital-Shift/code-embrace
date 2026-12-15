@@ -6,7 +6,6 @@ export const WATCH_REFERRAL_KEY = "kp-watch-referral";
 export const WATCH_REFERRAL_EVENT = "kp:watch-referral";
 /** A remembered link is only useful while the visit is recent. */
 export const WATCH_REFERRAL_TTL_MS = 60 * 24 * 60 * 60 * 1000;
-export const STARTER_PATH_TITLE = "Send Scripture";
 
 export function encodeWatchReferral(token: string, at: number): string {
   return JSON.stringify({ token, at });
@@ -40,7 +39,7 @@ export type WatchOfferInput = {
 };
 
 /**
- * Whether to offer "Invite {name}" on a Path. Never on the starter Path, never
+ * Whether to offer "Invite {name}" on a chosen Path. Never
  * twice for the same Path, and never past the two-seat or two-Path limits.
  */
 export function watchRequestOffer(i: WatchOfferInput): "offer" | "requested" | "none" {
@@ -48,7 +47,7 @@ export function watchRequestOffer(i: WatchOfferInput): "offer" | "requested" | "
   if (i.referrerWatching) return "none";
   if (i.requestStatus === "pending") return "requested";
   if (i.requestStatus) return "none";
-  if (!i.laneActive || i.laneTitle === STARTER_PATH_TITLE) return "none";
+  if (!i.laneActive) return "none";
   if (i.seatsUsed >= 2 || i.pairPaths >= 2) return "none";
   return "offer";
 }

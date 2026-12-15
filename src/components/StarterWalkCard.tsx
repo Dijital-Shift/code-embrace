@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 
 const KEY = "kp-starter-walk-dismissed";
 
-/** One-time explainer for the Send Scripture Path every new member starts with. */
+/** Optional guidance for members who have a Send Scripture Path. */
 export function StarterWalkCard({ laneId, onVisibilityChange }: { laneId: string; onVisibilityChange?: (visible: boolean) => void }) {
   const [show, setShow] = useState(false);
   useEffect(() => {
@@ -23,9 +23,9 @@ export function StarterWalkCard({ laneId, onVisibilityChange }: { laneId: string
   return (
     <div className="kp-card-glow relative mb-5 px-4 py-4">
       <button type="button" onClick={dismiss} aria-label="Dismiss" className="absolute top-2 right-3 text-[#a8a094] text-lg leading-none bg-transparent border-0">×</button>
-      <p className="text-[0.62rem] uppercase tracking-[0.14em] font-semibold text-[#c9a84c] mb-1.5">Your Starter Walk</p>
+      <p className="text-[0.62rem] uppercase tracking-[0.14em] font-semibold text-[#c9a84c] mb-1.5">Your Send Scripture Path</p>
       <p className="text-sm text-[#ded8cc] leading-relaxed pr-5">
-        "Send Scripture" is already on your walk so you can begin on day one. Send one verse to one person each day, then check in.
+        Send one verse to one person each day, then check in on this Path.
       </p>
       <p className="text-xs text-[#948d80] leading-relaxed mt-1.5">
         It's yours to keep, edit, pause, or remove anytime from the Path's page.

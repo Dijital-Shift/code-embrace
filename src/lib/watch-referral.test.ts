@@ -10,8 +10,8 @@ const base: WatchOfferInput = {
 test("someone who arrived through Justin's link is offered Invite Justin on a custom Path", () => {
   assert.equal(watchRequestOffer(base), "offer");
 });
-test("the offer never appears on the Send Scripture starter Path", () => {
-  assert.equal(watchRequestOffer({ ...base, laneTitle: "Send Scripture" }), "none");
+test("the offer includes a chosen Send Scripture Path like every other Path", () => {
+  assert.equal(watchRequestOffer({ ...base, laneTitle: "Send Scripture" }), "offer");
 });
 test("a sent request shows as waiting instead of offering again", () => {
   assert.equal(watchRequestOffer({ ...base, requestStatus: "pending" }), "requested");

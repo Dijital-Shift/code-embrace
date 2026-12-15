@@ -20,6 +20,8 @@ import {
 } from "lucide-react";
 import { ReadLargerControl, useReadScale } from "@/components/ReadLargerControl";
 import { CovenantLoop } from "@/components/CovenantLoop";
+import { FIRST_PATH_IDS } from "@/lib/path-discovery";
+import { PATH_TEMPLATES } from "@/lib/path-templates";
 
 export const Route = createFileRoute("/demo")({
   head: () => {
@@ -80,36 +82,31 @@ function Pill({ label, tone = "muted" }: { label: string; tone?: Tone }) {
 
 /* ---------------- Mock screens (mirror the real app) ---------------- */
 
-function MockPathLibrary() {
-  const cats = ["Devotion", "Body", "Purity", "Substances", "Speech", "Mind", "Stewardship", "Heart & Action"];
-  const items: { title: string; type: "avoid" | "complete"; verse: string }[] = [
-    { title: "Pray three times a day", type: "complete", verse: "Daniel 6:10" },
-    { title: "Fast", type: "complete", verse: "Matthew 6:17-18" },
-    { title: "Read Scripture daily", type: "complete", verse: "Joshua 1:8" },
-  ];
+function MockFirstPathChoice() {
   return (
-    <div className="space-y-3">
-      <div className="rounded-md border border-[#c9a84c]/50 p-2.5" style={{ background: "linear-gradient(135deg, #1a1408 0%, #0a0800 100%)" }}>
-        <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#c9a84c]">Your Starter Walk</div>
-        <div className="mt-0.5 text-[12px] font-semibold text-white">Your first Path is active</div>
-        <div className="text-[10px] text-[#b8b0a4]">A starter discipline is ready on day one. Keep it, edit it, or replace it anytime.</div>
+    <div className="space-y-3 text-foreground">
+      <img src="/kingdom-protocol-logo.png" alt="" className="mx-auto size-10 object-contain" />
+      <div className="text-center">
+        <div className="text-sm font-semibold text-parchment">What do you want to work on?</div>
+        <div className="mt-1 text-[10px] text-stone">Choose one Path to begin.</div>
       </div>
-      <div className="text-sm font-semibold text-white">Path Library</div>
-      <div className="grid grid-cols-4 gap-1.5">
-        {cats.map((c, i) => (
-          <div key={c} className={cn("rounded-md border px-2 py-1.5 text-center text-[10px] font-semibold", i === 0 ? "border-[#c9a84c] text-[#c9a84c] bg-[#1a1408]" : "border-[#2a2518] text-[#b8b0a4] bg-[#161210]")}>{c}</div>
-        ))}
-      </div>
-      <div className="grid grid-cols-1 gap-2">
-        {items.map((p) => (
-          <div key={p.title} className="rounded-md border border-[#2a2518] bg-[#161210] p-2.5">
-            <div className="flex items-start justify-between gap-2">
-              <div className="text-[12px] font-semibold leading-snug text-white">{p.title}</div>
-              <span className="shrink-0 rounded-full px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider" style={{ background: "#102a14", color: "#4ade80" }}>Pursue</span>
-            </div>
-            <div className="mt-1 text-[10px] italic text-[#9a8b5c]">— {p.verse} (KJV)</div>
+      {(["avoid", "complete"] as const).map((type) => (
+        <div key={type}>
+          <div className={cn("mb-2 text-[10px] font-semibold", type === "avoid" ? "text-destructive" : "text-history-held")}>
+            {type === "avoid" ? "Flee · Something to stop" : "Pursue · Something to do"}
           </div>
-        ))}
+          <div className="grid grid-cols-2 gap-2">
+            {PATH_TEMPLATES.filter((t) => FIRST_PATH_IDS.includes(t.id) && t.lane_type === type).map((t) => (
+              <div key={t.id} className={cn("flex min-h-9 items-center justify-center rounded-md border px-2 py-1.5 text-center text-[10px] font-semibold", t.id === "no-drunkenness" ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-parchment")}>
+                {t.title}
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+      <div className="flex justify-between border-t border-border pt-2 text-[10px]">
+        <span className="text-primary">See all Paths</span>
+        <span className="text-stone">Not now</span>
       </div>
     </div>
   );
@@ -410,17 +407,17 @@ const SCENES: Scene[] = [
     id: "library",
     step: 1,
     role: "user",
-    title: "Start walking on day one",
-    body: "You sign in to a starter Path that's already active, so day one begins with something to hold. Add more from eight categories, each backed by scripture and labeled Flee or Pursue.",
-    why: "Why it matters: vague accountability fails. A named path with a verse behind it is something you can actually walk.",
-    render: MockPathLibrary,
+    title: "Choose one Path to begin",
+    body: "Finish your profile, then choose something to stop or something to do. One tap creates your Path with KJV Scripture included. Send Scripture is a choice, not an assignment. Browse all Paths or choose Not now if you are not ready.",
+    why: "Why it matters: one clear commitment you chose is easier to own than a Path chosen for you.",
+    render: MockFirstPathChoice,
   },
   {
     id: "configure",
     step: 2,
     role: "user",
-    title: "Name it. Set a finish line if it has one.",
-    body: "Pick the type, prefill the scripture, set an Ends-on date for fasts and time-bound paths. Ongoing paths leave it blank.",
+    title: "Make the Path yours",
+    body: "The first picker fills in the name, type, and Scripture for you. If you need a different commitment, use the Library or create one clear custom Path. Set an end date for a fast or a time-bound Path; ongoing Paths need none.",
     why: "Why it matters: a fast without a finish line drifts. A path with one ends honorably.",
     render: MockOnboard,
   },

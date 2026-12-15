@@ -20,10 +20,10 @@ export function searchPaths(query: string): PathTemplate[] {
   });
 }
 
-export const FIRST_PATH_IDS = ["no-lustful-looking", "no-drunkenness", "no-cannabis", "no-smoking", "no-corrupt-speech", "no-fornication", "meditate-scripture", "pray-three-times-daily", "exercise-daily"];
+export const FIRST_PATH_IDS = ["no-lustful-looking", "no-drunkenness", "no-cannabis", "no-smoking", "no-corrupt-speech", "no-fornication", "send-scripture", "meditate-scripture", "pray-three-times-daily", "exercise-daily"];
 
 /** Offer intake only to newly registered members without a personal Path. */
 export function needsFirstPath(createdAt: string, titles: string[], now: number): boolean {
   const age = now - Date.parse(createdAt);
-  return Number.isFinite(age) && age >= 0 && age < 86_400_000 && titles.every((title) => title === "Send Scripture");
+  return Number.isFinite(age) && age >= 0 && age < 86_400_000 && titles.length === 0;
 }
