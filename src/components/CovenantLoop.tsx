@@ -29,13 +29,10 @@ const TAP = "ring-2 ring-primary ring-offset-2 ring-offset-background motion-saf
 /** Five-beat looping phone walkthrough of the whole accountability loop, drawn in the app's own tokens. */
 export function CovenantLoop() {
   const [pos, setPos] = React.useState<LoopPosition>({ beat: 0, frame: 0 });
-  const [playing, setPlaying] = React.useState(false);
+  // Plays on open for everyone; reduced-motion visitors get plain cuts (CSS) and the Pause control.
+  const [playing, setPlaying] = React.useState(true);
   const [tick, setTick] = React.useState(0);
   const [theater, setTheater] = React.useState(false);
-
-  React.useEffect(() => {
-    setPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  }, []);
 
   React.useEffect(() => {
     if (!playing) return;
