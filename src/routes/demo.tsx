@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Bell,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Eye,
   Flag,
@@ -58,7 +59,7 @@ const ROLE_META: Record<
   { label: string; icon: React.ElementType; chipBg: string; frameBorder: string; titleBarBg: string }
 > = {
   user:     { label: "User",     icon: User,  chipBg: "bg-[#c9a84c] text-black", frameBorder: "border-[#c9a84c]/40", titleBarBg: "bg-[#c9a84c]/10" },
-  watchman: { label: "Watchman", icon: Users, chipBg: "bg-[#8a6f2e] text-white", frameBorder: "border-[#8a6f2e]",    titleBarBg: "bg-[#8a6f2e]/30" },
+  watchman: { label: "Watchman", icon: Users, chipBg: "bg-watchman text-background", frameBorder: "border-watchman/50", titleBarBg: "bg-watchman/15" },
 };
 
 function cn(...c: (string | false | null | undefined)[]) {
@@ -523,6 +524,7 @@ function Demo() {
   const { invite, name } = Route.useSearch();
   const first = (name || "your brother").split(" ")[0];
   const read = useReadScale();
+  const [full, setFull] = React.useState(false);
   return (
     <div className="read-scaled min-h-screen text-white" style={{ background: "#0a0800", "--read-scale": read.scale } as React.CSSProperties}>
       <header className="sticky top-0 z-30 border-b border-[#2a2518]/60 backdrop-blur" style={{ background: "rgba(10,8,0,0.8)" }}>
@@ -552,17 +554,35 @@ function Demo() {
         )}
       </header>
 
-      <section className="border-b border-[#2a2518]/60 relative overflow-hidden">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[500px] pointer-events-none"
-          style={{ background: "radial-gradient(ellipse at center top, rgba(201,168,76,0.22) 0%, rgba(201,168,76,0.06) 45%, transparent 72%)" }} />
-        <div className="mx-auto max-w-3xl px-6 py-16 text-center md:py-20 relative">
-          <h1 className="rs-hero font-bold">
-            One path. <span className="text-[#c9a84c]">Two people.</span>
-          </h1>
+      <h1 className="sr-only">How Kingdom Protocol works</h1>
+
+      <CovenantLoop />
+
+      <main className="mx-auto max-w-5xl space-y-12 px-6 pb-10 pt-3 md:space-y-16 md:py-14">
+        <button
+          type="button"
+          aria-expanded={full}
+          aria-controls="full-walkthrough"
+          onClick={() => setFull((v) => !v)}
+          className="flex min-h-16 w-full items-center justify-between gap-4 rounded-xl border border-action-gold-edge bg-card px-5 py-4 text-left transition-transform active:scale-[0.99]"
+        >
+          <span className="min-w-0">
+            <span className="block text-lg font-bold text-parchment">Full walkthrough</span>
+            <span className="mt-0.5 block text-xs text-stone">Every screen, step by step · {SCENES.length} scenes</span>
+          </span>
+          <ChevronDown className={cn("h-5 w-5 shrink-0 text-primary transition-transform", full && "rotate-180")} aria-hidden="true" />
+        </button>
+
+        {full && (
+        <div id="full-walkthrough" className="space-y-12 md:space-y-16">
+        <div className="mx-auto max-w-3xl text-center" data-demo-copy>
+          <h2 className="rs-hero font-bold">
+            One path. <span className="text-primary">Two people.</span>
+          </h2>
           <p className="rs-body mx-auto mt-4 max-w-2xl text-parchment">
             Twelve scenes following one believer's path and the watchman who walks it with them. Every screen below is what you'll actually see in the app once you've created an account.
           </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-2 text-xs">
+          <div className="mt-6 flex flex-wrap justify-center gap-2 text-xs">
             {(["user", "watchman"] as Role[]).map((r) => {
               const m = ROLE_META[r];
               return (
@@ -573,17 +593,6 @@ function Demo() {
             })}
           </div>
         </div>
-      </section>
-
-      <CovenantLoop />
-
-      <div className="mx-auto flex max-w-5xl items-center gap-3 px-6 pt-10 text-xs uppercase tracking-wider text-stone">
-        <div className="h-px flex-1 bg-border" />
-        <span>Every screen, in detail</span>
-        <div className="h-px flex-1 bg-border" />
-      </div>
-
-      <main className="mx-auto max-w-5xl space-y-12 px-6 py-12 md:space-y-16 md:py-16">
         {SCENES.map((scene) => {
           const meta = ROLE_META[scene.role];
           const Mock = scene.render;
@@ -627,6 +636,8 @@ function Demo() {
             </React.Fragment>
           );
         })}
+        </div>
+        )}
 
         <div className="border-t border-[#2a2518] pt-10 text-center">
           <Footprints className="mx-auto h-10 w-10 text-[#c9a84c]" />

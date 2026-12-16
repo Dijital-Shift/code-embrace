@@ -55,7 +55,7 @@ export function CovenantLoop() {
 
   return (
     <section aria-labelledby="loop-title" className="border-b border-border">
-      <div className="mx-auto grid max-w-5xl items-center gap-8 px-6 py-12 md:grid-cols-2 md:gap-12 md:py-16">
+      <div className="mx-auto grid max-w-5xl items-center gap-8 px-6 py-6 md:grid-cols-2 md:gap-12 md:py-16">
         <div className="min-w-0" data-demo-copy>
           <h2 id="loop-title" className="rs-title text-center font-bold md:text-left">Walkthrough</h2>
           <ol className="mt-6 hidden space-y-2 md:block">
@@ -149,7 +149,7 @@ function LoopStage({ pos, playing, role, copy, jump, togglePlay, onExpand, alway
       </div>
       <div className="mx-auto w-[15rem]">
         <div className="mb-2 flex items-center justify-between">
-          <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold", role === "walker" ? "bg-primary text-primary-foreground" : "border border-primary/40 bg-secondary text-parchment")}>
+          <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold", role === "walker" ? "bg-primary text-primary-foreground" : "bg-watchman text-background")}>
             {role === "walker" ? <Shield className="h-3 w-3" aria-hidden="true" /> : <Users className="h-3 w-3" aria-hidden="true" />}
             {role === "walker" ? "Your phone" : "Watchman's phone"}
           </span>
