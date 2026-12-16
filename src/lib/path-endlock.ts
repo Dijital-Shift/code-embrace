@@ -10,6 +10,15 @@ export function courseComplete(endsAt: string | null | undefined, today: string)
   return !!endsAt && endsAt < today;
 }
 
+/**
+ * A Path belongs on Check-In while it is running, and for one more day after
+ * its final day so that last day can still be answered in the morning window.
+ */
+export function onCheckinRoster(endsAt: string | null | undefined, today: string, yesterday: string, dueToday: boolean, dueYesterday: boolean): boolean {
+  if (courseComplete(endsAt, today)) return endsAt === yesterday && dueYesterday;
+  return dueToday;
+}
+
 /** Final ledger of a finished course: Held, Breached, Silent and Sabbath days. */
 export function courseTally(statuses: string[]): { held: number; breached: number; silent: number; sabbath: number } {
   const n = (s: string) => statuses.filter((x) => x === s).length;

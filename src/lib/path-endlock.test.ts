@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { endDateEditable, courseComplete, validExtension, pathDeletable } from "./path-endlock";
+import { endDateEditable, courseComplete, onCheckinRoster, validExtension, pathDeletable } from "./path-endlock";
 
 describe("path end-date lock", () => {
   const created = "2026-10-21T12:00:00Z";
@@ -13,6 +13,12 @@ describe("path end-date lock", () => {
   it("course is complete only after its end date passes", () => {
     assert.equal(courseComplete("2026-10-20", "2026-10-21"), true);
     assert.equal(courseComplete("2026-10-21", "2026-10-21"), false);
+  });
+  it("final day can still be answered the next morning, then the Path leaves Check-In", () => {
+    assert.equal(onCheckinRoster("2026-10-20", "2026-10-21", "2026-10-20", true, true), true);
+    assert.equal(onCheckinRoster("2026-10-19", "2026-10-21", "2026-10-20", true, true), false);
+    assert.equal(onCheckinRoster("2026-10-21", "2026-10-21", "2026-10-20", true, true), true);
+    assert.equal(onCheckinRoster(null, "2026-10-21", "2026-10-20", false, true), false);
   });
   it("extension must be future or open-ended", () => {
     assert.equal(validExtension("2026-10-21", "2026-10-21"), false);

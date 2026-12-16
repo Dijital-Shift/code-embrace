@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { getRequest } from '@tanstack/react-start/server';
 import { allowsAutomaticTimezone } from './timezone-sync';
-import { endDateEditable, courseComplete, validExtension, pathDeletable } from './path-endlock';
+import { endDateEditable, courseComplete, onCheckinRoster, validExtension, pathDeletable } from './path-endlock';
 import { pathIdentityEditable, pathIdentityChanged } from './path-identity';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
@@ -638,7 +638,7 @@ export const getCheckinPage = createServerFn({ method: 'GET' })
       .map((l) => l.lane_id);
     const graceOpen = localHour(tz) < 10;
 
-    return { lanes: (lanes ?? []).filter((l) => pathIsDue(l, today, tz) && !courseComplete(l.ends_at, today)), upcomingCount: (lanes ?? []).filter((l) => !pathIsDue(l, today, tz)).length, checkins: chks ?? [], today, yesterday: yest, catchUp, graceOpen };
+    return { lanes: (lanes ?? []).filter((l) => onCheckinRoster(l.ends_at, today, yest, pathIsDue(l, today, tz), pathIsDue(l, yest, tz))), upcomingCount: (lanes ?? []).filter((l) => !pathIsDue(l, today, tz)).length, checkins: chks ?? [], today, yesterday: yest, catchUp, graceOpen };
   });
 
 export const logComplete = createServerFn({ method: 'POST' })

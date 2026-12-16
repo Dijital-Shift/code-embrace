@@ -236,7 +236,6 @@ function InvitePage() {
         body={`Both seats on ${preview.ownerFirstName ?? "the sender"}'s Path are filled. But who stands watch over yours?`}
         invitationNote={`Create a Path of your own, then invite ${preview.ownerFirstName ?? "the sender"} to stand with you.`}
         action={{ to: user ? "/dashboard" : "/login", label: "Walk Your Own Path" }}
-        demo={{ token, name: preview.ownerFirstName ?? "the sender" }}
         footnote={user ? { to: "/partner", label: "Already assigned? Open the app" } : undefined}
       />
     );
@@ -417,7 +416,6 @@ function StatusCard({
   action,
   footnote,
   invitationNote,
-  demo,
 }: {
   eyebrow?: string;
   title: string;
@@ -425,7 +423,6 @@ function StatusCard({
   action?: { to: "/dashboard" | "/login"; label: string };
   footnote?: { to: "/partner"; label: string };
   invitationNote?: string;
-  demo?: { token: string; name: string };
 }) {
   return (
     <Shell>
@@ -448,7 +445,7 @@ function StatusCard({
       <div className="mt-6 text-center">
         {/* The walkthrough, not the pricing page: someone holding a closed link needs to see how it works first. */}
         <Button asChild variant={action ? "link" : "outline"} className="min-h-11 h-auto whitespace-normal text-primary">
-          <Link to="/demo" search={demo ? { invite: demo.token, name: demo.name } : {}}>
+          <Link to="/demo">
             {action ? "Watch the briefing" : "See how Kingdom Protocol works"} <ArrowRight aria-hidden="true" />
           </Link>
         </Button>

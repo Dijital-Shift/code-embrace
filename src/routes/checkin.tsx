@@ -32,7 +32,7 @@ export const Route = createFileRoute("/checkin")({
   component: () => <AppLayout><CheckIn /></AppLayout>,
 });
 
-type Lane = { lane_id: string; title: string; description?: string | null; lane_type: string };
+type Lane = { lane_id: string; title: string; description?: string | null; lane_type: string; ends_at?: string | null };
 
 /** Undoable for 30 minutes after it was logged. */
 function undoable(checkin?: { status?: string; completion_time?: string | null } | null) {
@@ -135,7 +135,8 @@ function CheckIn() {
   const catchUpSet = new Set(((data?.catchUp ?? []) as string[]).filter((id) => !queuedKeys.has(`${id}|${yesterday}`)));
 
   const late = lanes.filter((l) => catchUpSet.has(l.lane_id));
-  const pending = lanes.filter((l) => !todayMap.has(l.lane_id));
+  // A finished course stays listed one more day for its final-day answer, but owes nothing today.
+  const pending = lanes.filter((l) => !todayMap.has(l.lane_id) && !(l.ends_at && l.ends_at < today));
   const done = lanes.filter((l) => todayMap.has(l.lane_id));
   // Yesterday entries that are still inside the undo window stay visible, so a
   // mis-click on a catch-up answer can be taken back after a refresh.
