@@ -12,7 +12,7 @@ const briefings = {
     principles: [
       { title: "Choose your Path.", body: "Commit to something to pursue or flee. Invite someone you trust to stand watch." },
       { title: "Check in honestly.", body: "Report each Path daily near your bedtime. Held, breached, or rested where allowed—tell the truth." },
-      { title: "Silence is not a pass.", body: "An unanswered check-in becomes Fallen when its window closes. A breach or two consecutive silent days alerts your Watchman." },
+      { title: "Silence is not a pass.", body: "An unanswered check-in is recorded as Silent when its window closes. A breach or two consecutive silent days alerts your Watchman." },
     ],
   },
   watchman: {

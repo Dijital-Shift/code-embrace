@@ -209,7 +209,7 @@ export const getLane = createServerFn({ method: 'GET' })
       .eq('lane_id', data.id)
       .eq('user_id', userId)
       .single();
-    if (!lane) return { lane: null, checkins: [], watchmen: [], standing: 0, fallen: 0, encouragements: [], ownerFirstName: null };
+    if (!lane) return { lane: null, checkins: [], watchmen: [], standing: 0, breached: 0, silent: 0, encouragements: [], ownerFirstName: null };
 
     const watchmenRows = await activeWatchmen(data.id);
     const watchmen = watchmenRows.map((w) => ({
@@ -228,11 +228,8 @@ export const getLane = createServerFn({ method: 'GET' })
       .gte('checkin_date', createdLocal)
       .order('checkin_date', { ascending: false });
     const history = allChks ?? [];
-    const standing = history.filter((c) => c.status === 'completed').length;
-    // Silence counts as a fall — but the breakdown keeps confession and hiding distinct.
-    const breached = history.filter((c) => c.status === 'breached').length;
-    const missed = history.filter((c) => c.status === 'missed').length;
-    const fallen = breached + missed;
+    // Three separate counts: a silent day is an unreported day, never a confessed breach.
+    const { held: standing, breached, silent } = courseTally(history.map((c) => c.status));
 
     const { data: encRows } = await supabase
       .from('encouragements').select('id, body, created_at, read_at, watchman_id, checkin_id, hidden_at')
@@ -270,9 +267,8 @@ export const getLane = createServerFn({ method: 'GET' })
       historyToday: localDate(tz),
       watchmen,
       standing,
-      fallen,
       breached,
-      missed,
+      silent,
       encouragements: encouragements.filter((e) => !e.hidden_at),
       hiddenEncouragements: encouragements.filter((e) => !!e.hidden_at),
       ownerFirstName: me?.first_name ?? null,

@@ -294,24 +294,21 @@ function LaneDetail() {
       )}
 
       <div className="kp-card-glow p-6 mb-5">
-        <div className="grid grid-cols-2 divide-x divide-[#2a2518]">
-          <div className="text-center">
-            <div className="text-5xl font-extrabold text-[#4ade80] leading-none" style={{ textShadow: "0 0 24px #4ade8040" }}>{data?.standing ?? 0}</div>
-            <div className="text-xs uppercase tracking-[0.2em] text-[#4ade80] mt-2">Days Standing</div>
-          </div>
-          <div className="text-center">
-            <div className="text-5xl font-extrabold text-[#f87171] leading-none" style={{ textShadow: "0 0 24px #f8717140" }}>{data?.fallen ?? 0}</div>
-            <div className="text-xs uppercase tracking-[0.2em] text-[#f87171] mt-2">Days Fallen</div>
-          </div>
+        <div className="grid grid-cols-3 divide-x divide-[#2a2518]">
+          {([
+            ["Held", data?.standing ?? 0, "#4ade80"],
+            ["Breached", data?.breached ?? 0, "#f87171"],
+            ["Silent", data?.silent ?? 0, "#f59e0b"],
+          ] as const).map(([label, count, color]) => (
+            <div key={label} className="text-center px-1 min-w-0">
+              <div className="text-4xl sm:text-5xl font-extrabold leading-none tabular-nums" style={{ color, textShadow: `0 0 24px ${color}40` }}>{count}</div>
+              <div className="text-[0.7rem] sm:text-xs uppercase tracking-[0.14em] sm:tracking-[0.2em] mt-2" style={{ color }}>{label}</div>
+            </div>
+          ))}
         </div>
-        {(data?.fallen ?? 0) > 0 && (
-          <p className="text-center text-[0.8rem] text-[#a8a094] mt-3">
-            {data?.breached ?? 0} breach{(data?.breached ?? 0) === 1 ? "" : "es"} · {data?.missed ?? 0} silent
-          </p>
-        )}
         {lane.created_at && (
           <p className="text-center text-[0.8rem] text-[#8a8276] mt-2">
-            {lane.starts_at && data?.historyToday && lane.starts_at > data.historyToday ? 'Starts' : 'Since'} {new Date((data?.historyStartDate ?? lane.created_at.slice(0, 10)) + 'T12:00:00Z').toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: 'UTC' })} · {(data?.standing ?? 0) + (data?.fallen ?? 0)} days walked
+            {lane.starts_at && data?.historyToday && lane.starts_at > data.historyToday ? 'Starts' : 'Since'} {new Date((data?.historyStartDate ?? lane.created_at.slice(0, 10)) + 'T12:00:00Z').toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: 'UTC' })} · {(data?.standing ?? 0) + (data?.breached ?? 0) + (data?.silent ?? 0)} days walked
           </p>
         )}
         <div className="mt-4 pt-4 border-t border-[#2a2518] text-center">

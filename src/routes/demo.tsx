@@ -358,9 +358,10 @@ function MockStreak() {
         <p className="mt-1 text-[11px] italic text-[#c9a84c]">"When thou fastest, anoint thine head, and wash thy face." — Matt. 6:17</p>
       </div>
       <div className="rounded-xl border border-[#c9a84c]/30 bg-[#1a1408] p-3 text-center">
-        <div className="flex items-baseline justify-center gap-4">
-          <div><div className="text-3xl font-extrabold text-white">26</div><div className="text-[9px] uppercase tracking-wider text-[#4ade80]">Standing</div></div>
-          <div><div className="text-2xl font-bold text-[#f87171]">2</div><div className="text-[9px] uppercase tracking-wider text-[#f87171]">Fallen</div></div>
+        <div className="grid grid-cols-3 divide-x divide-[#2a2518]">
+          <div><div className="text-2xl font-extrabold text-[#4ade80]">26</div><div className="text-[9px] uppercase tracking-wider text-[#4ade80]">Held</div></div>
+          <div><div className="text-2xl font-extrabold text-[#f87171]">1</div><div className="text-[9px] uppercase tracking-wider text-[#f87171]">Breached</div></div>
+          <div><div className="text-2xl font-extrabold text-[#f59e0b]">1</div><div className="text-[9px] uppercase tracking-wider text-[#f59e0b]">Silent</div></div>
         </div>
         <p className="mt-2 text-[11px] italic text-[#c9a84c] leading-snug">"For a just man falleth seven times, and riseth up again."</p>
         <p className="text-[9px] uppercase tracking-wider text-[#c2af80] mt-0.5">Proverbs 24:16 · KJV</p>
@@ -473,7 +474,7 @@ const SCENES: Scene[] = [
     step: 8,
     role: "watchman",
     title: "Breach or two silent days — your watchman is pinged",
-    body: "A breach pings your watchman right away. Silence is different: day one is your private nudge. Only after two days pass Silent is your watchman alerted, with one-tap call or text. Silent days count as Fallen.",
+    body: "A breach pings your watchman right away. Silence is different: day one is your private nudge. Only after two days pass Silent is your watchman alerted, with one-tap call or text. Silent days are counted on their own, never as a breach.",
     why: "Why it matters: the worst nights are usually the silent ones. Silence has to mean something.",
     render: MockWatchmanPing,
   },
@@ -500,8 +501,8 @@ const SCENES: Scene[] = [
     id: "streak",
     step: 11,
     role: "user",
-    title: "Days standing, days fallen — both counted honestly",
-    body: "A breach doesn't reset you to zero. Days held stack visibly. Days fallen are logged honestly beside them. The just man falleth seven times and riseth up again — the number reminds you you're still rising.",
+    title: "Held, breached, silent — each counted honestly",
+    body: "A breach doesn't reset you to zero. Days held stack visibly. Breaches you confess and days you went silent are counted beside them, each in its own column. The just man falleth seven times and riseth up again — the number reminds you you're still rising.",
     why: "Why it matters: a fake reset breeds shame. An honest ledger breeds repentance and resolve.",
     render: MockStreak,
   },

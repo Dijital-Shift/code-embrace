@@ -198,7 +198,7 @@ function SilenceRule() {
           <p className="text-[#d6d0c4] text-lg max-w-2xl mx-auto">Three thresholds. The quieter you get, the louder it becomes — until a watchman shows up.</p>
         </div>
         <div className="grid grid-cols-3 gap-2 sm:gap-5">
-          <Threshold n="01" title="Miss one" body="A private nudge. Your watchman isn't alerted yet, but the silent day counts as Fallen." tone="muted" />
+          <Threshold n="01" title="Miss one" body="A private nudge. Your watchman isn't alerted yet, and the day is counted as Silent, not as a breach." tone="muted" />
           <Threshold n="02" title="Silence or breach" body="After two full days of silence — or a reported breach — your watchman is pinged. A real human, chosen by you, knows you've gone quiet, or that you fell." tone="warn" />
           <Threshold n="03" title="Watchman responds" body="They reach out — a call, a text, a verse, a meet-up. The loop closes with a watchman, not a banner." tone="alert" />
         </div>
