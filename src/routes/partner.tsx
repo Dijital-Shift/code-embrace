@@ -18,6 +18,8 @@ import { partnerOptions } from "@/lib/app-page-queries";
 
 
 export const Route = createFileRoute("/partner")({
+  validateSearch: (search: Record<string, unknown>): { alerts?: boolean } =>
+    search["alerts"] === true ? { alerts: true } : {},
   head: () => ({ meta: [
     { title: "Watchman — Kingdom Protocol" },
     { name: "description", content: "Review your Watchman assignments and accountability alerts." },
@@ -30,6 +32,7 @@ export const Route = createFileRoute("/partner")({
 });
 
 function Partner() {
+  const { alerts } = Route.useSearch();
   const fn = useServerFn(getPartnerView);
   const sendFn = useServerFn(sendEncouragement);
   const dismissFn = useServerFn(dismissWatchmanPrompt);
@@ -92,7 +95,7 @@ function Partner() {
           </Button>
         </article>
       ))}
-      <WatchmanPushPrompt />
+      <WatchmanPushPrompt presentation={alerts ? "setup" : "daily"} />
 
       <div className="mb-8">
         <div className="flex justify-between items-start">

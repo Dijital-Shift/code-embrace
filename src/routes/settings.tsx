@@ -253,7 +253,7 @@ function Settings() {
           {ref && "code" in ref && (
             <ReferralRow url={refUrl} invited={ref.invited ?? 0} walking={ref.walking ?? 0} />
           )}
-          <Link to="/partner" className="flex items-center justify-between px-4 py-3.5 no-underline">
+          <Link to="/partner" search={{ alerts: true }} className="flex items-center justify-between px-4 py-3.5 no-underline">
             <span>
               <span className="block text-sm text-[#ded8cc] font-medium">Watchman alerts</span>
               <span className="block text-[0.7rem] text-[#8f887c]">Check alerts on this device and send a test.</span>

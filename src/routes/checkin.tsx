@@ -165,7 +165,7 @@ function CheckIn() {
 
       <AccessBanner />
 
-      <div className="mb-4"><WatchmanPushPrompt variant="owner" /></div>
+      <WatchmanPushPrompt variant="owner" presentation="daily" />
 
       {(!online || data?.offline || queuedRows.length > 0) && (
         <div className="px-3 py-2.5 rounded-lg border border-[#5a4a1a] mb-4 text-xs" style={{ background: "#1a1408", color: "#e5af38" }}>

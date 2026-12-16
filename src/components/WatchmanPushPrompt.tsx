@@ -40,9 +40,9 @@ const btn = "px-4 py-2 bg-[#c9a84c] text-black rounded-md text-xs font-bold disa
 
 /**
  * Watchman alert status panel. Checks install, permission, device
- * registration, and offers a test alert. Collapses to one line once all pass.
+ * registration, and offers a test alert. Daily pages stay empty once ready.
  */
-export function WatchmanPushPrompt({ variant = "watchman", onReadinessChange }: { variant?: "watchman" | "owner"; onReadinessChange?: (ready: boolean) => void } = {}) {
+export function WatchmanPushPrompt({ variant = "watchman", presentation = "setup", onReadinessChange }: { variant?: "watchman" | "owner"; presentation?: "daily" | "setup"; onReadinessChange?: (ready: boolean) => void } = {}) {
   const vapidFn = useServerFn(getVapidPublicKey);
   const [ready, setReady] = useState(false);
   const { installed, available, busy: installBusy, install } = useAppInstall();
@@ -56,6 +56,7 @@ export function WatchmanPushPrompt({ variant = "watchman", onReadinessChange }: 
   const [open, setOpen] = useState(false);
   const [otherDevices, setOtherDevices] = useState(0);
   const [setupHere, setSetupHere] = useState(false);
+  const [standalone, setStandalone] = useState(false);
 
   const check = useCallback(async () => {
     // Wait for the signed-in session; an unauthenticated check would falsely report "not registered".
@@ -92,6 +93,7 @@ export function WatchmanPushPrompt({ variant = "watchman", onReadinessChange }: 
 
   useEffect(() => {
     setPlatform(detectPlatform());
+    setStandalone(isStandalone());
     const resume = () => { if (document.visibilityState === "visible") void check(); };
     window.addEventListener("focus", resume);
     document.addEventListener("visibilitychange", resume);
@@ -186,10 +188,11 @@ export function WatchmanPushPrompt({ variant = "watchman", onReadinessChange }: 
   }
 
   // Alerts already reach another device on this account (e.g. the installed app) and this is just a browser.
-  const armedElsewhere = !registered && !isStandalone() && otherDevices > 0;
+  const armedElsewhere = !registered && !standalone && otherDevices > 0;
   const alertReady = armedElsewhere || (perm === "granted" && registered && (platform !== "ios" || installed));
   useEffect(() => { onReadinessChange?.(ready && alertReady); }, [ready, alertReady, onReadinessChange]);
-  if (!ready) return <p role="status" className="text-sm text-muted-foreground mb-6">Checking this device's alerts…</p>;
+  if (!ready) return presentation === "daily" ? null : <p role="status" className="text-sm text-muted-foreground mb-6">Checking this device's alerts…</p>;
+  if (presentation === "daily" && alertReady) return null;
   if (armedElsewhere && !setupHere) {
     return (
       <div className="mb-6 rounded-xl border border-[#2a2000] px-4 py-3">
