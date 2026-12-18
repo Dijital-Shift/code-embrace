@@ -214,9 +214,9 @@ function FleeTag() {
 }
 
 function Screen({ beat, frame }: { beat: (typeof LOOP_BEATS)[number]["id"]; frame: number }) {
-  // Keyed so each frame fades in instead of morphing.
+  // Keyed so each frame fades in instead of morphing; the alarm stays one lock screen, so it never re-fades.
   return (
-    <div key={`${beat}-${frame}`} className="h-full kp-loop-in">
+    <div key={beat === "alarm" ? beat : `${beat}-${frame}`} className="h-full kp-loop-in">
       {beat === "create" && <CreateFrame frame={frame} />}
       {beat === "invite" && <InviteFrame frame={frame} />}
       {beat === "checkin" && <CheckinFrame frame={frame} />}

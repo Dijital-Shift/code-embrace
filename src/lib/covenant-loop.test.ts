@@ -11,8 +11,8 @@ test("after the Watchman answers, the loop begins again at creating a Path", () 
   assert.deepEqual(nextLoopPosition(last), { beat: 0, frame: 0 });
 });
 
-test("the whole loop plays in about 45 seconds", () => {
-  assert.ok(loopDurationMs() >= 42_000 && loopDurationMs() <= 46_000);
+test("the whole loop plays in about 40 seconds", () => {
+  assert.ok(loopDurationMs() >= 37_000 && loopDurationMs() <= 41_000);
 });
 
 test("the alarm and the answer are shown on the Watchman's phone", () => {
@@ -21,8 +21,10 @@ test("the alarm and the answer are shown on the Watchman's phone", () => {
   assert.equal(loopFrameRole({ beat: 2, frame: 0 }), "walker");
 });
 
-test("quick taps snap while alarm and answer frames hold longer", () => {
+test("quick taps snap, the alarm is a single two-frame lock screen, answer frames hold longer", () => {
   assert.equal(loopFrameMs({ beat: 0, frame: 0 }), 1800);
-  assert.equal(loopFrameMs({ beat: 3, frame: 1 }), 3200);
+  assert.equal(LOOP_BEATS[3]?.frames, 2);
+  assert.equal(loopFrameMs({ beat: 3, frame: 0 }) + loopFrameMs({ beat: 3, frame: 1 }), 4200);
+  assert.equal(loopFrameMs({ beat: 4, frame: 1 }), 3200);
   for (const b of LOOP_BEATS) assert.equal(b.dwell.length, b.frames);
 });
