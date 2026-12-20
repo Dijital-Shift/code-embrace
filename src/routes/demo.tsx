@@ -525,6 +525,11 @@ function Demo() {
   const first = (name || "your brother").split(" ")[0];
   const read = useReadScale();
   const [full, setFull] = React.useState(false);
+  const fullRef = React.useRef<HTMLDivElement>(null);
+  // Opening the Full Walkthrough carries the reader straight to its first line.
+  React.useEffect(() => {
+    if (full) fullRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [full]);
   return (
     <div className="read-scaled min-h-screen text-white" style={{ background: "#0a0800", "--read-scale": read.scale } as React.CSSProperties}>
       <header className="sticky top-0 z-30 border-b border-[#2a2518]/60 backdrop-blur" style={{ background: "rgba(10,8,0,0.8)" }}>
@@ -567,14 +572,14 @@ function Demo() {
           className="flex min-h-16 w-full items-center justify-between gap-4 rounded-xl border border-action-gold-edge bg-card px-5 py-4 text-left transition-transform active:scale-[0.99]"
         >
           <span className="min-w-0">
-            <span className="block text-lg font-bold text-parchment">Full walkthrough</span>
+            <span className="block text-lg font-bold text-parchment">Full Walkthrough</span>
             <span className="mt-0.5 block text-xs text-stone">Every screen, step by step · {SCENES.length} scenes</span>
           </span>
           <ChevronDown className={cn("h-5 w-5 shrink-0 text-primary transition-transform", full && "rotate-180")} aria-hidden="true" />
         </button>
 
         {full && (
-        <div id="full-walkthrough" className="space-y-12 md:space-y-16">
+        <div id="full-walkthrough" ref={fullRef} className="scroll-mt-20 space-y-12 md:space-y-16">
         <div className="mx-auto max-w-3xl text-center" data-demo-copy>
           <h2 className="rs-hero font-bold">
             One path. <span className="text-primary">Two people.</span>

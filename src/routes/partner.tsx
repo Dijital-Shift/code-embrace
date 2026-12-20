@@ -15,6 +15,8 @@ import { ClaimInviteCard } from "@/components/ClaimInviteCard";
 import { WatchRequests } from "@/components/WatchRequests";
 import { RoleBriefing } from "@/components/RoleBriefing";
 import { partnerOptions } from "@/lib/app-page-queries";
+import { useAuth } from "@/lib/auth";
+import { EMPTY_RESTING_MEMORY, dismissReturned, nextRestingMemory, parseRestingMemory, type RestingMemory } from "@/lib/resting-watch";
 
 
 export const Route = createFileRoute("/partner")({
@@ -52,6 +54,26 @@ function Partner() {
     onError: (e) => toast.error(e.message),
   });
 
+  // Resting Paths stay off the daily roster; this device remembers them so a return is announced once.
+  const { user } = useAuth();
+  const memoryKey = user ? `kp:resting-watch:${user.id}` : null;
+  const [memory, setMemory] = useState<RestingMemory>(EMPTY_RESTING_MEMORY);
+  const [showResting, setShowResting] = useState(false);
+  const saveMemory = (next: RestingMemory) => {
+    setMemory(next);
+    if (memoryKey) { try { localStorage.setItem(memoryKey, JSON.stringify(next)); } catch {} }
+  };
+  const laneSignature = (data?.lanes ?? []).map((l) => `${l.lane_id}:${l.status}:${l.resting ? 1 : 0}`).join("|");
+  useEffect(() => {
+    if (!memoryKey || !data) return;
+    let stored = EMPTY_RESTING_MEMORY;
+    try { stored = parseRestingMemory(localStorage.getItem(memoryKey)); } catch {}
+    const next = nextRestingMemory(stored, data.lanes);
+    setMemory(next);
+    try { localStorage.setItem(memoryKey, JSON.stringify(next)); } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [memoryKey, laneSignature]);
+
   if (isLoading) return <p className="text-[#9e968a]">Loading…</p>;
   const lanes = data?.lanes ?? [];
   const todayCheckins = data?.todayCheckins ?? [];
@@ -70,6 +92,7 @@ function Partner() {
   });
   const resting = active.filter((l) => l.resting);
   const quiet = active.filter((l) => !needsYou.includes(l) && !l.resting);
+  const returned = active.filter((l) => !l.resting && memory.returned.includes(l.lane_id));
 
   const showMicroPrompt =
     (data?.myEncouragementCount ?? 0) >= 1 &&
@@ -93,6 +116,15 @@ function Partner() {
             onClick={() => acknowledgeMut.mutate(notice.notification_id)}>
             {acknowledgeMut.isPending && acknowledgeMut.variables === notice.notification_id ? 'Dismissing…' : 'Understood'}
           </Button>
+        </article>
+      ))}
+      {returned.map((lane) => (
+        <article key={lane.lane_id} className="mb-6 rounded-lg border border-primary/40 bg-card p-5">
+          <p className="text-xs uppercase font-semibold text-primary mb-2">Back on the wall</p>
+          <p className="text-sm text-foreground leading-relaxed break-words">
+            <span className="font-semibold">{watchmanAlertName(lane.owner)}</span> has picked <span className="font-semibold">{lane.title}</span> back up. Your watch is live again.
+          </p>
+          <Button variant="outline" size="sm" className="mt-4" onClick={() => saveMemory(dismissReturned(memory, lane.lane_id))}>Understood</Button>
         </article>
       ))}
       <WatchmanPushPrompt presentation={alerts ? "setup" : "daily"} />
@@ -163,21 +195,6 @@ function Partner() {
         </section>
       )}
 
-      {resting.length > 0 && (
-        <section className="mb-10">
-          <p className="text-[0.65rem] text-[#948d80] uppercase tracking-[0.22em] mb-2 font-semibold pb-2 border-b border-[#2a2418]">Resting ({resting.length})</p>
-          <p className="text-[0.7rem] text-[#7d776c] mb-3">Their account is paused for now. No alerts until they pick it back up.</p>
-          <div className="flex flex-col gap-1.5">
-            {resting.map((lane) => (
-              <AssignmentCard
-                key={lane.lane_id} lane={lane} checkin={today.get(lane.lane_id)} statusColor={statusColor}
-                sendFn={sendFn} onSent={() => qc.invalidateQueries({ queryKey: ["partner"] })}
-              />
-            ))}
-          </div>
-        </section>
-      )}
-
       {inactive.length > 0 && (
         <section className="mb-10">
           <p className="text-[0.65rem] text-[#a8a094] uppercase tracking-wider mb-3 font-semibold">Inactive</p>
@@ -237,6 +254,35 @@ function Partner() {
         </section>
       )}
 
+      {resting.length > 0 && (
+        <section className="mt-10">
+          <button
+            type="button"
+            aria-expanded={showResting}
+            aria-controls="resting-paths"
+            onClick={() => setShowResting((v) => !v)}
+            className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border border-[#2a2418] px-4 py-2 text-left"
+          >
+            <span className="text-[0.65rem] text-[#948d80] uppercase tracking-[0.22em] font-semibold">
+              Resting · {resting.length} {resting.length === 1 ? "Path" : "Paths"}
+            </span>
+            {showResting ? <ChevronUp className="h-4 w-4 shrink-0 text-[#948d80]" aria-hidden="true" /> : <ChevronDown className="h-4 w-4 shrink-0 text-[#948d80]" aria-hidden="true" />}
+          </button>
+          {showResting && (
+            <div id="resting-paths" className="mt-3">
+              <p className="text-[0.7rem] text-[#7d776c] mb-3">Their account is paused for now. No alerts until they pick it back up — you'll see a notice here when they do.</p>
+              <div className="flex flex-col gap-1.5">
+                {resting.map((lane) => (
+                  <AssignmentCard
+                    key={lane.lane_id} lane={lane} checkin={today.get(lane.lane_id)} statusColor={statusColor}
+                    sendFn={sendFn} onSent={() => qc.invalidateQueries({ queryKey: ["partner"] })}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }
