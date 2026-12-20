@@ -1,0 +1,1 @@
+- The Watch collapses resting Paths at the bottom; returns are announced via the client-safe resting-watch helper (per-account device memory, no server state).

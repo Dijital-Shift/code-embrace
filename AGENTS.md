@@ -40,5 +40,3 @@
 - "Start free" links pass `mode=signup` to /login through the client-safe login-mode helper so first-time visitors land on Create Account, never "Welcome back".
 - Full-invite recruitment reuses account referral capture and signup routing; it never automatically assigns a Watchman.
 - Intake/search/demo share rules; signup seeds no Paths (voluntary choice).
-
-- The Watch keeps resting Paths in a collapsed bottom disclosure and announces a return through the client-safe resting-watch memory helper stored per account on the device; it adds no server state or push type.
