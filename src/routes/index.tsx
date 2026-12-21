@@ -93,13 +93,13 @@ function Hero() {
         style={{ background: "radial-gradient(ellipse at center top, rgba(201,168,76,0.22) 0%, rgba(201,168,76,0.06) 45%, transparent 72%)" }} />
       <div className="relative z-10 max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-12 items-start">
         <div className="min-w-0">
-          <p className="text-[0.7rem] tracking-[0.28em] uppercase text-[#c2af80] mb-4">For the kingdom-minded · Accountability with a watchman</p>
+          <p className="text-[0.7rem] tracking-[0.28em] uppercase text-[#c2af80] mb-4">Daily accountability with a watchman</p>
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold leading-[1.05] tracking-tight text-white">
             Iron sharpens iron.<br />
             <span style={{ color: GOLD }}>Silence dulls both.</span>
           </h1>
           <p className="mt-5 text-[#d6d0c4] text-base sm:text-lg leading-relaxed max-w-md">
-            For the believer who refuses to walk alone. Daily check-ins, partnered with a watchman in agreement with you — before the silence becomes a fall.
+            Built for spiritual warfare. One check-in at nightfall. A human watchman on your wall. An alarm that breaks the silence before you fall.
           </p>
           {membership && <p role="status" className="mt-5 flex items-center gap-2 text-sm font-semibold text-primary"><Check size={16} aria-hidden="true" />{membership === "lifetime" ? "Lifetime member · You're set for life." : "Monthly Walk · Your plan is active."}</p>}
           <div className="mt-8 flex gap-2">
@@ -164,15 +164,14 @@ function ProblemTension() {
   return (
     <section className="px-5 sm:px-8 py-14 border-t border-[#2a2418]">
       <div className="max-w-3xl mx-auto text-center">
-        <p className="text-[0.7rem] tracking-[0.28em] uppercase text-[#c2af80] mb-6">The Problem</p>
         <h2 className="text-3xl sm:text-4xl font-bold leading-tight text-white mb-6">
-          The <em className="not-italic" style={{ color: GOLD }}>quiet</em> break.
+          Defeat begins in the <em className="not-italic" style={{ color: GOLD }}>quiet</em>.
         </h2>
         <p className="text-[#d6d0c4] text-lg leading-relaxed mb-6 text-center">
-          Monday you were certain. Tuesday you were tired. By Thursday you're lying to a notification, and the streak you built is a number you stopped looking at. The app meant to help you wanted eleven taps and a mood emoji. You gave it neither. The thing you swore off on Sunday is already in your hand. You fell in the dark. Nobody knows. That's the worst part.
+          Every fall begins in silence. Monday you make a commitment. Thursday you skip your check-in. By Friday night, you are hiding in the dark because no one stood watch with you. Habit apps hand you streaks and emojis. They do not stop a fall; they just record it after you are down.
         </p>
         <p className="text-white text-lg sm:text-xl font-medium leading-relaxed mb-10">
-          What you actually need is small, quiet, and human. One honest tap when the day is done. One person who notices the silence and reaches out to you.
+          Kingdom Protocol puts a human watchman on your wall. You check in at nightfall. If you go dark, your watchman gets alerted before the damage is done.
         </p>
         <div className="rounded-2xl border border-[#c9a84c]/25 bg-[#0f0c05] p-8 sm:p-10">
           <p className="text-[#c9a84c] italic text-lg sm:text-xl leading-relaxed">
@@ -190,14 +189,13 @@ function SilenceRule() {
     <section className="px-5 sm:px-8 py-14 border-t border-[#2a2418]">
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-10">
-          <p className="text-[0.7rem] tracking-[0.28em] uppercase text-[#c2af80] mb-4">The Mechanic</p>
           <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#f3e6c4] mb-4">The Silence Rule</h2>
           <p className="text-[#d6d0c4] text-lg max-w-2xl mx-auto">Three thresholds. The quieter you get, the louder it becomes — until a watchman shows up.</p>
         </div>
         <div className="grid grid-cols-3 gap-2 sm:gap-5">
-          <Threshold n="01" title="Miss one" body="A private nudge. Your watchman isn't alerted yet, and the day is counted as Silent, not as a breach." tone="muted" />
-          <Threshold n="02" title="Silence or breach" body="After two full days of silence — or a reported breach — your watchman is pinged. A real human, chosen by you, knows you've gone quiet, or that you fell." tone="warn" />
-          <Threshold n="03" title="Watchman responds" body="They reach out — a call, a text, a verse, a meet-up. The loop closes with a watchman, not a banner." tone="alert" />
+          <Threshold n="01" title="Miss one day" lead="Private reminder." body="A quiet nudge on your phone. No watchman alert. Tallied honestly as Silent." tone="muted" />
+          <Threshold n="02" title="Two days silent" lead="Watchman alerted." body="Two days of silence — or a confessed breach — notifies your watchman immediately." tone="warn" />
+          <Threshold n="03" title="Direct reach-out" lead="Human response." body="Your watchman calls, texts, or checks on you. Software steps aside; a real person steps in." tone="alert" />
         </div>
 
         <div className="mt-10 kp-card-glow p-8 sm:p-12 text-center">
@@ -218,9 +216,8 @@ function LibraryPreview() {
     <section className="px-5 sm:px-8 py-14 border-t border-[#2a2418]">
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-10">
-          <p className="text-[0.7rem] tracking-[0.28em] uppercase text-[#c2af80] mb-4">The Path Library</p>
-          <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#f3e6c4] mb-4">{total} Paths. Each with its Scripture.</h2>
-          <p className="text-[#d6d0c4] text-lg max-w-2xl mx-auto">See what's covered before you sign up. Pick from the library or write your own.</p>
+          <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#f3e6c4] mb-4">{total} Paths Rooted in Scripture</h2>
+          <p className="text-[#d6d0c4] text-lg max-w-2xl mx-auto">Eight areas of daily discipline. Pick from the library or create your own.</p>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
           {PATH_CATEGORIES.map((cat) => {
@@ -250,7 +247,7 @@ function LibraryPreview() {
         </div>
         <div className="mt-8 text-center">
           <Link to="/paths/library" preload="viewport" onClick={resetLibraryCategory} className="kp-press inline-block px-6 py-3.5 rounded-xl border border-[#c9a84c]/60 text-[#c9a84c] font-semibold text-[0.95rem] hover:bg-[#171309]">
-            Browse all {total} Paths with Scripture →
+            Browse all {total} Paths →
           </Link>
         </div>
       </div>
@@ -258,14 +255,16 @@ function LibraryPreview() {
   );
 }
 
-function Threshold({ n, title, body, tone }: { n: string; title: string; body: string; tone: "muted" | "warn" | "alert" }) {
+function Threshold({ n, title, lead, body, tone }: { n: string; title: string; lead: string; body: string; tone: "muted" | "warn" | "alert" }) {
   const color = tone === "muted" ? "#a8957a" : tone === "warn" ? "#e5af38" : "#f08a50";
   return (
     <div className="h-full kp-card px-4 pt-10 pb-4 sm:px-6 sm:pt-14 sm:pb-6 relative overflow-hidden flex flex-col items-center text-center">
       <span className="absolute top-0 left-0 right-0 h-[2px]" style={{ background: `linear-gradient(90deg, transparent, ${color}, transparent)` }} />
       <span className="absolute top-2 right-3 text-2xl sm:text-5xl font-extrabold opacity-60" style={{ color, textShadow: `0 0 18px ${color}55` }}>{n}</span>
       <h3 className="text-sm sm:text-xl font-bold text-[#f3e6c4] mb-1.5 sm:mb-2 leading-tight">{title}</h3>
-      <p className="text-xs sm:text-sm text-[#d6d0c4] leading-relaxed">{body}</p>
+      <p className="text-xs sm:text-sm text-[#d6d0c4] leading-relaxed">
+        <strong className="text-[#f3e6c4] font-semibold">{lead}</strong> {body}
+      </p>
     </div>
   );
 }
@@ -355,17 +354,17 @@ function CheckMark({ color, glow }: { color: string; glow?: boolean }) {
 }
 
 const monthlyFeatures = [
-  "Up to 10 active Paths at once, from the full library",
-  "Dedicated Watchman pairing",
-  "One-tap breach call & text",
-  "48-hour silence rule protection",
+  "Free for 30 days · No card required",
+  "Up to 10 active Paths",
+  "Up to 2 Watchmen per Path",
+  "Instant alerts on silence or breach",
+  "Watchmen never pay",
 ];
 
 const lifetimeFeatures = [
-  "Everything in Monthly Walk",
-  "Lifetime access to all active Paths",
-  "No recurring payments. Ever.",
-  "All future platform improvements included",
+  "Everything in Monthly",
+  "One-time payment",
+  "Pay once, walk forever",
 ];
 
 function Pricing() {
@@ -375,7 +374,6 @@ function Pricing() {
     <section className="px-5 sm:px-8 py-14 border-t border-[#2a2418]">
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-12">
-          <p className="text-[0.7rem] tracking-[0.28em] uppercase text-[#c2af80] mb-4">Pricing</p>
           <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-white mb-4">Count the cost.</h2>
           <p className="text-[#d6d0c4] text-lg max-w-2xl mx-auto">
             <span className="italic text-[#c9c4ba]">"For which of you, intending to build a tower, sitteth not down first, and counteth the cost?"</span> — Luke 14:28
@@ -471,24 +469,20 @@ function Pricing() {
 
 function WhoThisIsFor() {
   const forItems = [
-    "has stopped pretending the silence is harmless",
-    "wants a brother or sister on the wall, not a dashboard",
-    "is ready to be seen on the days they'd rather hide",
-    "believes confession in the light beats covering in the dark",
+    { lead: "Wants real accountability", body: "You know quiet days lead to compromise." },
+    { lead: "Wants a human watchman", body: "A real person on your wall, not an algorithm." },
+    { lead: "Tells the truth", body: "You report honestly, especially on the nights you want to hide." },
   ];
   const notForItems = [
-    "wants a habit tracker without agreement",
-    "is looking for anonymity over accountability",
-    "expects software to do the work of a watchman",
-    "is not ready to let another believer see the misses",
-    "would rather perish in private than be saved in public",
+    { lead: "Wants gamified streaks", body: "Looking for badges without someone watching." },
+    { lead: "Wants anonymity", body: "Looking to drift without anyone noticing." },
+    { lead: "Wants software to do the work", body: "Expecting an app to fight your battles for you." },
   ];
   return (
     <section className="px-5 sm:px-8 py-14 border-t border-[#2a2418]">
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-10">
-          <p className="text-[0.7rem] tracking-[0.28em] uppercase text-[#c2af80] mb-4">Discernment</p>
-          <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-white mb-4">Whom this is for.</h2>
+          <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-white mb-4">Who this is for</h2>
           <p className="text-[#d6d0c4] text-lg max-w-2xl mx-auto">"Be ye not unequally yoked." Choose honestly before you build.</p>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:gap-5">
@@ -496,9 +490,9 @@ function WhoThisIsFor() {
             <p className="text-center text-[0.55rem] sm:text-[0.65rem] tracking-[0.18em] sm:tracking-[0.2em] uppercase font-semibold mb-3 sm:mb-4" style={{ color: GOLD }}>For the one who…</p>
             <ul className="space-y-2 sm:space-y-3">
               {forItems.map((t) => (
-                <li key={t} className="flex items-start gap-1.5 sm:gap-3 text-[0.72rem] sm:text-sm text-[#c9c4ba] leading-relaxed">
+                <li key={t.lead} className="flex items-start gap-1.5 sm:gap-3 text-[0.72rem] sm:text-sm text-[#c9c4ba] leading-relaxed">
                   <span className="mt-0.5 sm:mt-1 text-sm sm:text-base font-bold flex-shrink-0" style={{ color: GOLD }}>✓</span>
-                  <span>{t}</span>
+                  <span><strong className="text-white font-semibold">{t.lead}</strong> · {t.body}</span>
                 </li>
               ))}
             </ul>
@@ -510,9 +504,9 @@ function WhoThisIsFor() {
             <p className="text-center text-[0.55rem] sm:text-[0.65rem] tracking-[0.18em] sm:tracking-[0.2em] uppercase font-bold mb-3 sm:mb-4" style={{ color: "#f87171" }}>Not for the one who…</p>
             <ul className="space-y-2 sm:space-y-3">
               {notForItems.map((t) => (
-                <li key={t} className="flex items-start gap-1.5 sm:gap-3 text-[0.72rem] sm:text-sm leading-relaxed" style={{ color: "#fca5a5" }}>
+                <li key={t.lead} className="flex items-start gap-1.5 sm:gap-3 text-[0.72rem] sm:text-sm leading-relaxed" style={{ color: "#fca5a5" }}>
                   <span className="mt-0.5 sm:mt-1 text-sm sm:text-base font-bold flex-shrink-0" style={{ color: "#ef4444" }}>✕</span>
-                  <span>{t}</span>
+                  <span><strong className="text-[#fecaca] font-semibold">{t.lead}</strong> · {t.body}</span>
                 </li>
               ))}
             </ul>
@@ -559,6 +553,19 @@ function VerseBlock({ verses }: { verses: Verse[] }) {
 function FAQ() {
   const items: FaqItem[] = [
     {
+      q: "Can't I just fight this between me and God?",
+      intro:
+        "You already tried that. Solitary vows made in the dark break in the dark. Scripture never commands solitary warfare:",
+      verses: [
+        {
+          text: "Two are better than one; because they have a good reward for their labour. For if they fall, the one will lift up his fellow: but woe to him that is alone when he falleth; for he hath not another to help him up.",
+          ref: "Ecclesiastes 4:9\u201310 \u00b7 KJV",
+        },
+      ],
+      closing:
+        "If you could win this battle in isolation, you wouldn't be looking for Kingdom Protocol.",
+    },
+    {
       q: "What if I hesitate to ask someone to watch me?",
       a: "Hesitation is the flesh defending its exit door. You are not asking someone to judge you or manage your life; you are asking them to bear witness. Choose someone you trust and tell them what you want to be held accountable to. They can decide whether to stand watch. There is no daily homework: they see your Path and are alerted to a declared breach or two silent days. If asking feels heavy, remember: secrecy has never healed what it hid.",
     },
@@ -580,7 +587,7 @@ function FAQ() {
     },
     {
       q: "Are you saying I don't belong to the kingdom if I don't use this?",
-      a: "No. That was never this app's to decide, and it isn't Kingdom Protocol's job to draw that line. Most of what's in the habit library comes straight from scripture, verse attached \u2014 they're not things we invented, they're things already named as what someone who belongs to the kingdom does. This is just a tool for actually living that way, alongside people who hold the same belief. It doesn't grant belonging. It just helps you behave like someone who already has it.",
+      a: "No. That was never this app's to decide, and it isn't Kingdom Protocol's job to draw that line. Most of what's in the Path Library comes straight from scripture, verse attached \u2014 they're not things we invented, they're things already named as what someone who belongs to the kingdom does. This is just a tool for actually living that way, alongside people who hold the same belief. It doesn't grant belonging. It just helps you behave like someone who already has it.",
     },
     {
       q: "Is this confession?",
@@ -691,7 +698,6 @@ function FAQ() {
     <section className="px-5 sm:px-8 py-12 border-t border-[#2a2418]">
       <div className="max-w-3xl mx-auto">
         <div className="text-center mb-8">
-          <p className="text-[0.65rem] tracking-[0.28em] uppercase text-[#c2af80] mb-3">Plain answers</p>
           <h2 className="text-xl sm:text-3xl font-semibold tracking-tight text-white mb-2">Questions, answered plainly.</h2>
         </div>
         <Accordion type="single" collapsible className="space-y-2">
@@ -727,7 +733,6 @@ function ClosingCall() {
   return (
     <section className="px-5 sm:px-8 py-14 border-t border-[#2a2418]">
       <div className="max-w-3xl mx-auto text-center">
-        <p className="text-[0.7rem] tracking-[0.28em] uppercase text-[#c2af80] mb-4">The call</p>
         <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-white mb-8">Bear ye one another's burdens.</h2>
         <div className="rounded-2xl border border-[#c9a84c]/25 bg-[#0f0c05] p-8 sm:p-10 text-center">
           <p className="text-[#c9a84c] italic text-lg sm:text-xl leading-relaxed">
