@@ -4,7 +4,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { getSettings, updateProfile, reactivateLane, deleteArchivedLane } from "@/lib/api.functions";
@@ -463,6 +463,7 @@ function DeleteAccountSection({ requestedAt, onChanged }: { requestedAt: string 
 /** One archived path with its two ways out: back onto the walk, or gone for good. */
 function ArchivedRow({ lane, onChanged }: { lane: { lane_id: string; title: string; created_at: string; ends_at?: string | null }; onChanged: () => void }) {
   const finished = !!lane.ends_at && lane.ends_at < new Date().toLocaleDateString("en-CA");
+  const qc = useQueryClient();
   const reactivate = useServerFn(reactivateLane);
   const remove = useServerFn(deleteArchivedLane);
   const [busy, setBusy] = useState(false);
@@ -477,6 +478,8 @@ function ArchivedRow({ lane, onChanged }: { lane: { lane_id: string; title: stri
     setBusy(false);
     if (r?.error) { setErr(r.error); return; }
     setConfirming(false);
+    for (const key of ["lanes", "dashboard", "settings", "checkin", "partner"]) void qc.invalidateQueries({ queryKey: [key] });
+    void qc.invalidateQueries({ queryKey: ["lane", lane.lane_id] });
     onChanged();
   }
 
@@ -490,12 +493,12 @@ function ArchivedRow({ lane, onChanged }: { lane: { lane_id: string; title: stri
             : <span className="text-[0.7rem] text-[#948d80]">Archived · started {new Date(lane.created_at).toLocaleDateString()}</span>}
         </div>
         <div className="flex gap-2 shrink-0">
-          <button
+          {finished ? <Link to="/paths/$id" params={{ id: lane.lane_id }} search={{ newlyCreated: false }} className="px-3 py-2 text-xs font-bold text-primary border border-primary/40 rounded">Extend</Link> : <button
             type="button" disabled={busy}
             onClick={() => run(() => reactivate({ data: { id: lane.lane_id } }))}
             className="px-3 py-1.5 rounded text-xs font-bold"
             style={{ border: "1px solid #c9a84c", background: "#1c1608", color: "#e5af38" }}
-          >Reactivate</button>
+          >Reactivate</button>}
           <button
             type="button" disabled={busy}
             onClick={() => setConfirming((v) => !v)}

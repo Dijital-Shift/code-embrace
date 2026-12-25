@@ -7,6 +7,7 @@ import { Undo2, Send, Phone, MessageSquare, ChevronUp, ChevronDown, ShieldAlert 
 import { contactHaptic, revealWatchmanAlert, silenceIncidentRange, watchmanAlertName } from "@/lib/watchman-alert";
 import { getPartnerView, sendEncouragement, dismissWatchmanPrompt, acknowledgeWatchmanRemoval } from "@/lib/api.functions";
 import { AppLayout } from "@/components/AppLayout";
+import { WatchmanResponseActions } from "@/components/WatchmanResponseActions";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { statusLabel } from "@/lib/status";
@@ -87,8 +88,7 @@ function Partner() {
   // response open by default; the rest stay one quiet line each.
   const needsYou = active.filter((l) => {
     if (l.resting) return false;
-    const c = today.get(l.lane_id);
-    return c?.status === "breached" || c?.status === "missed";
+    return (l.unansweredAlerts ?? []).length > 0;
   });
   const resting = active.filter((l) => l.resting);
   const quiet = active.filter((l) => !needsYou.includes(l) && !l.resting);
@@ -133,7 +133,7 @@ function Partner() {
         <div className="flex justify-between items-start">
           <div><p className="text-[0.65rem] uppercase tracking-[0.28em] text-[#c2af80] mb-2">The Watch</p><h2 className="text-3xl tracking-wide text-[#f3e6c4] mb-2" style={{ fontFamily: "Cinzel, serif" }}>Your Assignments</h2></div>
         </div>
-        <p className="text-[#a8a094] text-sm">You'll only be pinged when something goes wrong. Silence means they're aligned.</p>
+        <p className="text-[#a8a094] text-sm">Alerts stay here until you confirm reaching out. Call, text, or speak to them, then tap I reached out.</p>
         {lanes.length > 0 && (
           <p className="text-[0.7rem] text-[#c9a84c] mt-2">Tap a path to send encouragement.</p>
         )}
@@ -183,7 +183,7 @@ function Partner() {
 
       {quiet.length > 0 && (
         <section className="mb-10">
-          <p className="text-[0.65rem] text-[#c9a84c] uppercase tracking-[0.22em] mb-3 font-semibold pb-2 border-b border-[#c9a84c]/20">Quiet — walking well ({quiet.length})</p>
+          <p className="text-[0.65rem] text-[#c9a84c] uppercase tracking-[0.22em] mb-3 font-semibold pb-2 border-b border-[#c9a84c]/20">Other Paths ({quiet.length})</p>
           <div className="flex flex-col gap-1.5">
             {quiet.map((lane) => (
               <AssignmentCard
@@ -206,6 +206,7 @@ function Partner() {
                   <span className="text-[0.6rem] uppercase tracking-wider px-2 py-0.5 rounded border border-[#2a2518] text-[#948d80] shrink-0">{lane.status === "archived" ? "Archived" : "Paused"}</span>
                 </div>
                 <p className="text-xs text-muted-foreground">{watchmanAlertName(lane.owner)}</p>
+                <WatchmanResponseActions laneId={lane.lane_id} title={lane.title} alerts={[]} />
               </div>
             ))}
           </div>
@@ -291,15 +292,16 @@ function Partner() {
  * One watched path. Urgent ones render expanded; quiet ones collapse to a
  * single line so watching several people stays readable.
  */
-export function AssignmentCard({ lane, checkin: c, statusColor, defaultOpen = false, sendFn, onSent }: {
+export function AssignmentCard({ lane, checkin, statusColor, defaultOpen = false, sendFn, onSent }: {
   lane: any; checkin: any; statusColor: Record<string, string>; defaultOpen?: boolean; sendFn: any; onSent: () => void;
 }) {
+  const c = lane.unansweredCheckin ?? checkin;
   const [open, setOpen] = useState(defaultOpen);
   const [sending, setSending] = useState(false);
   const detailsId = useId();
   const todayLabel = lane.upcoming ? 'Starts tomorrow' : c ? statusLabel(c.status) : "Open";
   const todayCol = c ? statusColor[c.status] ?? "#333" : "#948d80";
-  const needsContact = c?.status === "breached" || c?.status === "missed";
+  const needsContact = (lane.unansweredAlerts ?? []).length > 0;
   const phone = lane.owner?.phone;
   const rel = lane.partner_relationship as string | null | undefined;
 
@@ -366,6 +368,7 @@ export function AssignmentCard({ lane, checkin: c, statusColor, defaultOpen = fa
             </div>
           )}
           {needsContact && !phone && <p className="text-xs text-[#9e968a] mb-3">No phone number on file — reach out another way.</p>}
+          <WatchmanResponseActions laneId={lane.lane_id} title={lane.title} alerts={lane.unansweredAlerts ?? []} disabled={sending} />
           <EncourageBox laneId={lane.lane_id} title={lane.title} phone={needsContact ? phone : null} send={sendFn} alert={lane.latestAlert ?? null} onSent={onSent} onPendingChange={setSending} />
         </div>
       )}

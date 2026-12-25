@@ -1,15 +1,15 @@
 import { useRevealOnOpen } from "@/hooks/useRevealOnOpen";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { LineageTimeline } from "@/components/LineageTimeline";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { pathDeletable } from "@/lib/path-endlock";
 import { SENT_TO_MAX } from "@/lib/invite-link";
-import { getLane, updateLaneStatus, deleteLane, markEncouragementsRead, extendCompletedLane, setEncouragementVisibility } from "@/lib/api.functions";
+import { getLane, updateLaneStatus, deleteLane, markEncouragementsRead, setEncouragementVisibility } from "@/lib/api.functions";
 import { Button } from "@/components/ui/button";
 import { Archive, Pencil, Pause, Play, EyeOff, RotateCcw, Trash2, ChevronDown, ChevronUp } from "lucide-react";
-import { DateField } from "@/components/ScriptureFields";
+import { CourseActions } from "@/components/CourseActions";
 import {
   createLaneInvite,
   listLaneInvites,
@@ -87,6 +87,7 @@ function LaneDetail() {
   const statusFn = useServerFn(updateLaneStatus);
   const deleteFn = useServerFn(deleteLane);
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const [err, setErr] = useState<string | null>(null);
   const markReadFn = useServerFn(markEncouragementsRead);
   const visibilityFn = useServerFn(setEncouragementVisibility);
@@ -151,12 +152,16 @@ function LaneDetail() {
 
   const setStatus = useMutation({
     mutationFn: (v: { status: "active" | "paused" | "archived"; reason?: string }) =>
-      statusFn({ data: { id, status: v.status, reason: v.reason ?? null } }),
+      statusFn({ data: { id, status: v.status, reason: v.reason ?? null, confirmed: true } }),
     onSuccess: (r: any) => {
       if (r?.error) { setErr(r.error); return; }
       setPending(null); setReason(""); setErr(null);
-      qc.invalidateQueries({ queryKey: ["lane", id] });
+      for (const key of ["lanes", "dashboard", "settings", "checkin", "partner"]) void qc.invalidateQueries({ queryKey: [key] });
+      void qc.invalidateQueries({ queryKey: ["lane", id] });
+      toast.success(r?.success ? "Path updated." : "Saved.");
+      if (setStatus.variables?.status === "archived") void navigate({ to: "/paths" });
     },
+    onError: (e) => setErr(e.message),
   });
   const del = useMutation({
     mutationFn: () => deleteFn({ data: { id, reason: null } }),
@@ -179,7 +184,7 @@ function LaneDetail() {
   const status = STATUS_META[lane.status] ?? STATUS_META.paused;
   const scriptures = (lane.support_scripture ?? []).filter(Boolean);
   // A path whose end date has passed is a finished race, not a set-aside one.
-  const finished = !!lane.ends_at && lane.ends_at < new Date().toLocaleDateString("en-CA");
+  const finished = !!lane.ends_at && !!data?.historyToday && lane.ends_at < data.historyToday;
   const hasDetails =
     Boolean(lane.notes) ||
     Boolean(lane.ends_at);
@@ -223,7 +228,7 @@ function LaneDetail() {
       <div className="mb-7">
         <div className="flex items-center gap-2 flex-wrap mt-5">
           <Pill label={isAvoid ? "Flee" : "Pursue"} bg={type.bg} fg={type.fg} border={type.border} />
-          {finished
+          {finished && lane.status !== "archived"
             ? <Pill label="✦ Completed" bg="#1c1608" fg="#e5c66a" border="#c9a84c" />
             : <Pill label={lane.status} bg="#12100a" fg={status.fg} border={status.border} dot={status.dot} />}
         </div>
@@ -231,7 +236,7 @@ function LaneDetail() {
           <div className="mt-4 p-4 rounded-xl border border-[#c9a84c]/50" style={{ background: "linear-gradient(135deg, #1a1408 0%, #0a0800 100%)" }}>
             <p className="text-[0.65rem] uppercase tracking-[0.28em] text-[#c9a84c] font-semibold mb-1">Course complete · {lane.ends_at}</p>
             <p className="text-sm text-[#e8dfc4] leading-relaxed">"I have fought a good fight, I have finished my course, I have kept the faith." — 2 Timothy 4:7</p>
-            <CompletionChoice laneId={id} status={lane.status} startFrom={data?.historyToday} />
+            <CourseActions laneId={id} title={lane.title} status={lane.status} today={data?.historyToday ?? new Date().toISOString().slice(0, 10)} leaveAfterArchive />
           </div>
         )}
 
@@ -383,19 +388,20 @@ function LaneDetail() {
 
       {lane.status === "active" && <StandWithCard laneId={id} />}
 
-      <WatchmenPanel laneId={id} watchmen={(data?.watchmen ?? []) as any} ownerName={data?.ownerFirstName ?? null} pathTitle={lane.title} isAvoid={isAvoid} />
+      {lane.status !== "archived" && <div id="watchmen" className="scroll-mt-24"><WatchmenPanel laneId={id} watchmen={(data?.watchmen ?? []) as any} ownerName={data?.ownerFirstName ?? null} pathTitle={lane.title} isAvoid={isAvoid} /></div>}
+      {lane.status === "archived" && <p className="mt-6 text-sm text-stone">Archived · Your record is preserved. <Link to="/settings" className="text-primary underline">View archived Paths in Settings</Link></p>}
 
       <div className="mt-8 flex gap-2 flex-wrap">
-        {lane.status !== "active" && (
+        {lane.status === "paused" && !finished && (
           <Button variant="pathEdit" size="sm" disabled={setStatus.isPending} onClick={() => setStatus.mutate({ status: "active" })}><Play />Set Active</Button>
         )}
-        {lane.status === "active" && (
+        {lane.status === "active" && !finished && (
           <Button variant="pathPause" size="sm" onClick={() => { setErr(null); setReason(""); setPending("paused"); }}><Pause />Pause</Button>
         )}
-        {lane.status !== "archived" && (
+        {lane.status !== "archived" && !finished && (
           <Button variant="pathArchive" size="sm" onClick={() => { setErr(null); setReason(""); setPending("archived"); }}><Archive />Archive</Button>
         )}
-        <Button variant="pathEdit" size="sm" asChild><Link to="/paths/edit/$id" params={{ id }} className="no-underline"><Pencil />Edit</Link></Button>
+        {lane.status !== "archived" && <Button variant="pathEdit" size="sm" asChild><Link to="/paths/edit/$id" params={{ id }} className="no-underline"><Pencil />Edit</Link></Button>}
         {canDelete && (
           <Button variant="pathArchive" size="sm"
             disabled={del.isPending}
@@ -878,67 +884,6 @@ function StatusHelp({ kind }: { kind: "paused" | "archived" }) {
       {open && (
         <p ref={helpRef} className="mt-2 mb-2 text-xs leading-relaxed text-[#e0d4b0] pl-3 border-l-2 border-[#c9a84c]/60">{h.body}</p>
       )}
-    </div>
-  );
-}
-
-function CompletionChoice({ laneId, status, startFrom }: { laneId: string; status: string; startFrom?: string }) {
-  const extendFn = useServerFn(extendCompletedLane);
-  const archiveFn = useServerFn(updateLaneStatus);
-  const qc = useQueryClient();
-  const [open, setOpen] = useState(false);
-  const [endsAt, setEndsAt] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
-  const tomorrow = startFrom ? new Date(Date.parse(startFrom + "T12:00:00Z") + 86400000).toISOString().slice(0, 10) : undefined;
-
-  async function extend(openEnded: boolean) {
-    if (busy) return;
-    setBusy(true); setMsg(null);
-    const r: any = await extendFn({ data: { id: laneId, ends_at: openEnded ? null : endsAt || null } });
-    setBusy(false);
-    if (r?.error) { setMsg(r.error); return; }
-    setOpen(false);
-    qc.invalidateQueries();
-  }
-  async function archive() {
-    if (busy) return;
-    setBusy(true); setMsg(null);
-    const r: any = await archiveFn({ data: { id: laneId, status: "archived", reason: "Course completed" } });
-    setBusy(false);
-    if (r?.error) { setMsg(r.error); return; }
-    qc.invalidateQueries();
-  }
-
-  return (
-    <div className="mt-4 border-t border-[#c9a84c]/25 pt-4">
-      {!open ? (
-        <>
-          <p className="text-sm text-[#e8dfc4] mb-3">Continue this Path and keep your Watchman, or seal it in the archive.</p>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <button type="button" disabled={busy} onClick={() => setOpen(true)}
-              className="px-4 py-3 rounded-md bg-[#c9a84c] text-[#0a0800] font-bold text-sm">Extend the course</button>
-            {status !== "archived" && (
-              <button type="button" disabled={busy} onClick={archive}
-                className="px-4 py-3 rounded-md border border-[#c9a84c]/50 text-[#e8dfc4] font-semibold text-sm bg-transparent">Archive as completed</button>
-            )}
-          </div>
-        </>
-      ) : (
-        <div className="flex flex-col gap-3">
-          <p className="text-sm text-[#e8dfc4]">New end date. Once set, it locks.</p>
-          <DateField value={endsAt} onChange={setEndsAt} start={tomorrow} min={tomorrow} />
-          <div className="flex flex-col sm:flex-row gap-3">
-            <button type="button" disabled={busy || !endsAt} onClick={() => extend(false)}
-              className="px-4 py-3 rounded-md bg-[#c9a84c] text-[#0a0800] font-bold text-sm disabled:opacity-50">Extend</button>
-            <button type="button" disabled={busy} onClick={() => extend(true)}
-              className="px-4 py-3 rounded-md border border-[#c9a84c]/50 text-[#e8dfc4] font-semibold text-sm bg-transparent">No end date</button>
-            <button type="button" disabled={busy} onClick={() => setOpen(false)}
-              className="px-4 py-3 text-sm text-[#9e968a] bg-transparent">Back</button>
-          </div>
-        </div>
-      )}
-      {msg && <p className="mt-2 text-sm text-red-400">{msg}</p>}
     </div>
   );
 }

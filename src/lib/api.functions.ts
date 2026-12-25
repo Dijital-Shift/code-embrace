@@ -378,6 +378,7 @@ export const extendCompletedLane = createServerFn({ method: 'POST' })
   .inputValidator(z.object({
     id: z.string().uuid(),
     ends_at: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+    confirmed: z.literal(true),
   }))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
@@ -398,7 +399,7 @@ export const extendCompletedLane = createServerFn({ method: 'POST' })
       .eq('lane_id', data.id).eq('user_id', userId);
     if (error) return { error: error.message };
     const { data: prof } = await supabaseAdmin.from('profiles').select('first_name').eq('user_id', userId).maybeSingle();
-    const name = (prof as any)?.first_name || 'Your brother';
+    const name = (prof as any)?.first_name || 'The person you watch';
     const body = `${name} completed the course on "${lane.title}" and extended it${data.ends_at ? ` to ${data.ends_at}` : ' with no end date'}. You remain on the wall.`;
     for (const w of await activeWatchmen(data.id)) {
       if (!w.watchman_id) continue;
@@ -418,10 +419,23 @@ export const updateLaneStatus = createServerFn({ method: 'POST' })
     id: z.string().uuid(),
     status: z.enum(['active', 'paused', 'archived']),
     reason: z.string().max(500).optional().nullable(),
+    confirmed: z.boolean().optional(),
   }))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { data: lane } = await supabase.from('lanes').select('title').eq('lane_id', data.id).eq('user_id', userId).single();
+    const { data: lane } = await supabase.from('lanes').select('title, status, ends_at').eq('lane_id', data.id).eq('user_id', userId).single();
+    if (!lane) return { error: 'Path not found.' };
+    const { today } = await userDay(supabase, userId);
+    if (data.status === 'archived' && courseComplete(lane.ends_at, today) && !data.confirmed) return { error: 'Confirm before archiving this completed course.' };
+    if (data.status === 'active') {
+      if (courseComplete(lane.ends_at, today)) return { error: 'This course has ended. Extend it with a new end date to continue.' };
+      const denied = await requireAccess(supabase as any, userId);
+      if (denied) return denied;
+      if (lane.status !== 'active') {
+        const { count } = await supabase.from('lanes').select('lane_id', { count: 'exact', head: true }).eq('user_id', userId).eq('status', 'active');
+        if ((count ?? 0) >= 10) return { error: 'You already have 10 active Paths. Archive one first.' };
+      }
+    }
     const reason = data.reason?.trim() || '';
     if ((data.status === 'paused' || data.status === 'archived') && !reason) {
       return { error: 'A short reason is required — your watchman will see it.' };
@@ -476,9 +490,11 @@ export const reactivateLane = createServerFn({ method: 'POST' })
     const { supabase, userId } = context;
     const denied = await requireAccess(supabase as any, userId);
     if (denied) return denied;
-    const { data: lane } = await supabase.from('lanes').select('lane_id, status')
+    const { data: lane } = await supabase.from('lanes').select('lane_id, status, ends_at')
       .eq('lane_id', data.id).eq('user_id', userId).maybeSingle();
     if (!lane || lane.status !== 'archived') return { error: 'Path not found in your archive.' };
+    const { today } = await userDay(supabase, userId);
+    if (courseComplete(lane.ends_at, today)) return { error: 'This course has ended. Open its history and extend it with a new end date.' };
     const { count } = await supabase.from('lanes').select('lane_id', { count: 'exact', head: true })
       .eq('user_id', userId).eq('status', 'active');
     if ((count ?? 0) >= 10) {
@@ -835,7 +851,7 @@ export const getPartnerView = createServerFn({ method: 'GET' })
         .in('lane_id', laneIds).eq('checkin_date', today)
       : { data: [] };
     const { data: history } = laneIds.length
-      ? await supabase.from('checkins').select('checkin_id, lane_id, checkin_date, status').in('lane_id', laneIds).order('checkin_date', { ascending: false })
+      ? await supabase.from('checkins').select('checkin_id, lane_id, checkin_date, status, breach_explanation, completion_time').in('lane_id', laneIds).order('checkin_date', { ascending: false })
       : { data: [] };
 
     // The most recent breach/silent day per path — what an encouragement answers.
@@ -846,6 +862,25 @@ export const getPartnerView = createServerFn({ method: 'GET' })
       const label = alertContextLabel(c.checkin_date, c.status);
       if (label) latestAlert.set(c.lane_id, { checkin_id: c.checkin_id, checkin_date: c.checkin_date, status: c.status, label });
     }
+
+    const unansweredByPath = new Map<string, { notification_id: string; type: string; message_content: string | null; created_at: string; checkin_id: string | null }[]>();
+    let alertCursor: string | null = null;
+    if (laneIds.length) for (;;) {
+      let query = supabase.from('notifications').select('notification_id, lane_id, type, message_content, created_at, checkin_id')
+        .eq('partner_id', userId).in('lane_id', laneIds).in('type', ['missed_checkin', 'breach_report'])
+        .is('reached_out_at', null).order('notification_id').limit(100);
+      if (alertCursor) query = query.gt('notification_id', alertCursor);
+      const { data: page, error } = await query;
+      if (error) throw new Error('Unable to load unanswered alerts. Please try again.');
+      if (!page?.length) break;
+      for (const row of page) {
+        const group = unansweredByPath.get(row.lane_id) ?? [];
+        group.push(row); unansweredByPath.set(row.lane_id, group);
+      }
+      alertCursor = page[page.length - 1]!.notification_id;
+    }
+
+    for (const group of unansweredByPath.values()) group.sort((a, b) => a.created_at.localeCompare(b.created_at));
 
     const { data: notifications } = await supabase.from('notifications')
       .select('notification_id, type, status, message_content, sent_at, lane_id, checkin_id')
@@ -903,6 +938,8 @@ export const getPartnerView = createServerFn({ method: 'GET' })
         upcoming: !pathIsDue(l, localDate(ownerTimezones.get(l.user_id) ?? DEFAULT_TZ), ownerTimezones.get(l.user_id) ?? DEFAULT_TZ),
         owner: ownerEmails.get(l.user_id) ?? null,
         latestAlert: latestAlert.get(l.lane_id) ?? null,
+        unansweredAlerts: unansweredByPath.get(l.lane_id) ?? [],
+        unansweredCheckin: chkById.get((unansweredByPath.get(l.lane_id) ?? []).map((a: any) => a.checkin_id).find(Boolean)) ?? null,
         resting: restingOwners.has(l.user_id),
       })),
       todayCheckins: ((todayChks ?? []) as any[]).map((c) => ({ ...c, late: lateCheckinIds.has(c.checkin_id) })), history: history ?? [],

@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { endDateEditable, courseComplete, onCheckinRoster, validExtension, pathDeletable } from "./path-endlock";
+import { endDateEditable, courseComplete, onCheckinRoster, validExtension, pathDeletable, courseExtensionDate } from "./path-endlock";
 
 describe("path end-date lock", () => {
   const created = "2026-10-21T12:00:00Z";
@@ -41,4 +41,9 @@ describe("pathDeletable", () => {
   it("blocks delete with a Watchman", () => {
     assert.equal(pathDeletable(created, 0, 1, new Date("2026-10-21T12:05:00Z")), false);
   });
+});
+
+describe('confirmed course extension dates', () => {
+  it('30 days from the current local day', () => { assert.equal(courseExtensionDate('2026-12-25', 30), '2027-01-24'); });
+  it('60 days from the current local day across year boundary', () => { assert.equal(courseExtensionDate('2026-12-25', 60), '2027-02-23'); });
 });

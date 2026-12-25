@@ -35,3 +35,8 @@ export const DELETE_GRACE_MS = 30 * 60 * 1000;
 export function pathDeletable(createdAt: string, checkinCount: number, watchmanCount: number, now: Date = new Date()): boolean {
   return watchmanCount === 0 && checkinCount === 0 && now.getTime() - new Date(createdAt).getTime() < DELETE_GRACE_MS;
 }
+
+/** Count a confirmed extension from the owner's current day, not an expired end date. */
+export function courseExtensionDate(today: string, days: 30 | 60): string {
+  return new Date(Date.parse(today + 'T12:00:00Z') + days * 86400000).toISOString().slice(0, 10);
+}

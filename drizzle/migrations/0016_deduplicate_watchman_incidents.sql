@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX notifications_watchman_incident_unique ON public.notifications(checkin_id, partner_id, type) WHERE checkin_id IS NOT NULL AND type IN ('breach_report','missed_checkin');

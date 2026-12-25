@@ -1,5 +1,5 @@
 import { sendPushToUser } from './push.server';
-import { sendSms, SMS_BREACH, SMS_SILENCE } from './sms.server';
+import { pushSafely, saveOwnerAlertNotice } from './watchman-response.server';
 import { supabaseAdmin } from '@/integrations/supabase/client.server';
 import { localParts, localDate, prevDay, DEFAULT_TZ } from './localday';
 import { activeWatchmen } from './watchmen.server';
@@ -25,40 +25,27 @@ async function accessibleOwners(userIds: string[]): Promise<Set<string>> {
   return ok;
 }
 
-// Deliver one alert to one watchman: record it, push it, SMS only as fallback.
+// Record the incident before attempting push; delivery never confirms contact.
 async function deliverToWatchman(args: {
-  laneId: string;
-  checkinId?: string | null;
-  watchmanId: string;
-  watchmanPhone: string | null;
-  type: string;
-  body: string;
-  title: string;
-  smsFallback: string;
+  laneId: string; checkinId: string; watchmanId: string; type: string; body: string; title: string;
 }): Promise<boolean> {
-  const { data: notif } = await supabaseAdmin.from('notifications').insert({
-    lane_id: args.laneId,
-    partner_id: args.watchmanId,
-    checkin_id: args.checkinId ?? null,
-    type: args.type,
-    status: 'pending',
-    message_content: args.body,
-  }).select('notification_id').single();
-
-  const sent = await sendPushToUser(args.watchmanId, { title: args.title, body: args.body, url: '/partner' });
-
-  // Fallback only — never dual-send. Generic copy; no details over SMS.
-  let channel: 'push' | 'sms' | null = sent ? 'push' : null;
-  if (!sent && (await sendSms(args.watchmanPhone, args.smsFallback))) channel = 'sms';
-
-  if (notif) {
-    await supabaseAdmin.from('notifications').update({
-      status: channel ? 'sent' : 'failed',
-      sent_at: channel ? new Date().toISOString() : null,
-      channel,
-    }).eq('notification_id', notif.notification_id);
-  }
-  return !!channel;
+  const { data: prior, error: priorError } = await supabaseAdmin.from('notifications').select('notification_id')
+    .eq('checkin_id', args.checkinId).eq('partner_id', args.watchmanId).eq('type', args.type).maybeSingle();
+  if (priorError) throw priorError;
+  if (prior) return false;
+  const { data: notif, error } = await supabaseAdmin.from('notifications').insert({
+    lane_id: args.laneId, partner_id: args.watchmanId, checkin_id: args.checkinId,
+    type: args.type, status: 'pending', message_content: args.body, response_started_at: new Date().toISOString(),
+  }).select('notification_id, lane_id, partner_id').single();
+  if (error?.code === '23505') return false;
+  if (error || !notif) throw error ?? new Error('Could not record Watchman alert.');
+  const sent = await pushSafely(args.watchmanId, { title: args.title, body: args.body, url: '/partner' });
+  const { error: updateError } = await supabaseAdmin.from('notifications').update({
+    status: sent ? 'sent' : 'failed', sent_at: sent ? new Date().toISOString() : null, channel: sent ? 'push' : null,
+  }).eq('notification_id', notif.notification_id);
+  if (updateError) throw updateError;
+  if (!sent) await saveOwnerAlertNotice(notif, 'watchman_unreachable');
+  return sent;
 }
 
 // Every active watchman on the path is pinged immediately on a self-reported breach.
@@ -74,8 +61,7 @@ export async function triggerBreachAlert(args: {
     if (!w.watchman_id) continue;
     await deliverToWatchman({
       laneId: args.laneId, checkinId: args.checkinId, watchmanId: w.watchman_id,
-      watchmanPhone: w.phone, type: 'breach_report', body,
-      title, smsFallback: SMS_BREACH,
+      type: 'breach_report', body, title,
     });
   }
 }
@@ -134,7 +120,7 @@ export async function markMissedCheckins() {
 
   // Bundled push buckets, filled during the sweep and flushed at the end.
   const ownerSilent = new Map<string, string[]>();                       // ownerId -> path titles
-  type WatchPending = { notificationIds: string[]; phone: string | null; owners: Map<string, { name: string; titles: string[] }> };
+  type WatchPending = { notificationIds: string[]; owners: Map<string, { name: string; titles: string[] }> };
   const watchQueue = new Map<string, WatchPending>();                    // watchmanId -> pending
 
   for (const lane of activeLanes) {
@@ -153,27 +139,28 @@ export async function markMissedCheckins() {
     // Nothing is owed after a course's final day.
     if ((lane as any).ends_at && yesterdayLocal > (lane as any).ends_at) continue;
 
-    // Skip if yesterday already has any check-in (held, breached, missed, skipped).
+    // Recovery runs may find a missed row whose alert was not yet recorded.
     const { data: existing } = await supabaseAdmin.from('checkins')
-      .select('checkin_id').eq('lane_id', lane.lane_id).eq('checkin_date', yesterdayLocal).maybeSingle();
-    if (existing) continue;
-
-    // Insert (or fetch) yesterday's missed check-in. Unique on (lane_id, checkin_date).
-    let { data: ci } = await supabaseAdmin.from('checkins').insert({
-      lane_id: lane.lane_id, user_id: lane.user_id, checkin_date: yesterdayLocal, status: 'missed',
-    }).select('checkin_id').single();
+      .select('checkin_id, status').eq('lane_id', lane.lane_id).eq('checkin_date', yesterdayLocal).maybeSingle();
+    if (existing && existing.status !== 'missed') continue;
+    let ci = existing;
     if (!ci) {
-      const again = await supabaseAdmin.from('checkins')
-        .select('checkin_id').eq('lane_id', lane.lane_id).eq('checkin_date', yesterdayLocal).maybeSingle();
-      ci = again.data;
+      const { data: inserted, error } = await supabaseAdmin.from('checkins').insert({
+        lane_id: lane.lane_id, user_id: lane.user_id, checkin_date: yesterdayLocal, status: 'missed',
+      }).select('checkin_id, status').single();
+      if (error && error.code !== '23505') throw error;
+      ci = inserted;
+      if (inserted) {
+        processed++;
+        const bucket = ownerSilent.get(lane.user_id) ?? [];
+        bucket.push(lane.title); ownerSilent.set(lane.user_id, bucket);
+      } else {
+        const { data: recovered } = await supabaseAdmin.from('checkins').select('checkin_id, status')
+          .eq('lane_id', lane.lane_id).eq('checkin_date', yesterdayLocal).maybeSingle();
+        ci = recovered;
+      }
     }
-    if (!ci) continue;
-    processed++;
-
-    // Owner push is bundled — collect, don't send yet.
-    const bucket = ownerSilent.get(lane.user_id) ?? [];
-    bucket.push(lane.title);
-    ownerSilent.set(lane.user_id, bucket);
+    if (!ci || ci.status !== 'missed') continue;
 
     // Threshold 2 — watchmen are only pinged on a SILENCE STREAK:
     // yesterday missed AND the day before also missed. Day 1 is the user's alone.
@@ -193,16 +180,18 @@ export async function markMissedCheckins() {
       if (!w.watchman_id) continue;
       // One alert per watchman per path per silent day — survives overlapping runs.
       const { data: prior } = await supabaseAdmin.from('notifications')
-        .select('notification_id').eq('checkin_id', ci.checkin_id)
+        .select('notification_id, status').eq('checkin_id', ci.checkin_id)
         .eq('type', 'missed_checkin').eq('partner_id', w.watchman_id).maybeSingle();
-      if (prior) continue;
+      if (prior && prior.status !== 'pending') continue;
 
-      const { data: notif } = await supabaseAdmin.from('notifications').insert({
+      const { data: notif, error: notificationError } = prior ? { data: prior, error: null } : await supabaseAdmin.from('notifications').insert({
         lane_id: lane.lane_id, partner_id: w.watchman_id, checkin_id: ci.checkin_id,
-        type: 'missed_checkin', status: 'pending', message_content: body,
+        type: 'missed_checkin', status: 'pending', message_content: body, response_started_at: new Date().toISOString(),
       }).select('notification_id').single();
+      if (notificationError && notificationError.code !== '23505') throw notificationError;
+      if (!notif) continue;
 
-      const pending: WatchPending = watchQueue.get(w.watchman_id) ?? { notificationIds: [], phone: w.phone, owners: new Map() };
+      const pending: WatchPending = watchQueue.get(w.watchman_id) ?? { notificationIds: [], owners: new Map() };
       if (notif) pending.notificationIds.push(notif.notification_id);
       const entry = pending.owners.get(lane.user_id) ?? { name: who, titles: [] as string[] };
       entry.titles.push(lane.title);
@@ -238,9 +227,8 @@ export async function markMissedCheckins() {
       body = `${owners.length} people you watch have gone silent, two days running. Reach out to them.`;
     }
 
-    const sent = await sendPushToUser(watchmanId, { title: 'Silence on the wall', body, url: '/partner' });
-    let channel: 'push' | 'sms' | null = sent ? 'push' : null;
-    if (!sent && (await sendSms(pending.phone, SMS_SILENCE))) channel = 'sms';
+    const sent = await pushSafely(watchmanId, { title: 'Silence on the wall', body, url: '/partner' });
+    const channel = sent ? 'push' : null;
     if (channel) watchmenPinged++;
 
     if (pending.notificationIds.length) {
@@ -249,6 +237,10 @@ export async function markMissedCheckins() {
         sent_at: channel ? new Date().toISOString() : null,
         channel,
       }).in('notification_id', pending.notificationIds);
+      if (!sent) {
+        const { data: failed } = await supabaseAdmin.from('notifications').select('notification_id, lane_id, partner_id').in('notification_id', pending.notificationIds);
+        for (const alert of failed ?? []) await saveOwnerAlertNotice(alert, 'watchman_unreachable');
+      }
     }
   }
 

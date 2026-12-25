@@ -1,4 +1,8 @@
 # Tasks
+- [ ] Accountability repair: persistent unanswered alerts, explicit contact confirmation, push-failure notices, and 12h/24h follow-up.
+- [ ] Confirmed Watchman step-down with 15–500 character reason and durable owner notice.
+- [ ] Confirmed Dashboard course extension/archive; fix archive navigation/cache and finished-course reactivation.
+- [ ] Exercise new flows and response timing with tests and a temporary member; publish required for scheduled callbacks.
 - [x] How It Works: phone walkthrough first (autoplay), twelve scenes folded into a closed in-page "Full walkthrough" section with intro + role pills; Watchman tint moved to a steel-blue token. Phone/desktop checked: closed by default, opens without shifting the bar, Read larger scales copy only and persists.
 - [ ] Smart Library search (plain-word synonyms, stemming, multi-word) — approved, not built yet.
 - [x] Quiet healthy alert status on Check-In/The Watch; Settings opens setup explicitly. Test-member browser checks verified phone/desktop visibility, unregistered warnings, and unchanged heading position across delayed registered-device readiness. Physical push delivery not tested.

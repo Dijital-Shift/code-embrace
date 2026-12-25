@@ -43,6 +43,7 @@ import { Route as PathsEditIdRouteImport } from './routes/paths.edit.$id'
 import { Route as ApiPublicHooksBedtimeReminderRouteImport } from './routes/api/public/hooks/bedtime-reminder'
 import { Route as ApiPublicHooksMissedCheckinsRouteImport } from './routes/api/public/hooks/missed-checkins'
 import { Route as ApiPublicHooksPurgeDeletionsRouteImport } from './routes/api/public/hooks/purge-deletions'
+import { Route as ApiPublicHooksWatchmanResponseRouteImport } from './routes/api/public/hooks/watchman-response'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
@@ -221,6 +222,12 @@ const ApiPublicHooksPurgeDeletionsRoute =
     path: '/api/public/hooks/purge-deletions',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksWatchmanResponseRoute =
+  ApiPublicHooksWatchmanResponseRouteImport.update({
+    id: '/api/public/hooks/watchman-response',
+    path: '/api/public/hooks/watchman-response',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicPaymentsWebhookRoute =
   ApiPublicPaymentsWebhookRouteImport.update({
     id: '/api/public/payments/webhook',
@@ -279,6 +286,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/bedtime-reminder': typeof ApiPublicHooksBedtimeReminderRoute
   '/api/public/hooks/missed-checkins': typeof ApiPublicHooksMissedCheckinsRoute
   '/api/public/hooks/purge-deletions': typeof ApiPublicHooksPurgeDeletionsRoute
+  '/api/public/hooks/watchman-response': typeof ApiPublicHooksWatchmanResponseRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -319,6 +327,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/bedtime-reminder': typeof ApiPublicHooksBedtimeReminderRoute
   '/api/public/hooks/missed-checkins': typeof ApiPublicHooksMissedCheckinsRoute
   '/api/public/hooks/purge-deletions': typeof ApiPublicHooksPurgeDeletionsRoute
+  '/api/public/hooks/watchman-response': typeof ApiPublicHooksWatchmanResponseRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -360,6 +369,7 @@ export interface FileRoutesById {
   '/api/public/hooks/bedtime-reminder': typeof ApiPublicHooksBedtimeReminderRoute
   '/api/public/hooks/missed-checkins': typeof ApiPublicHooksMissedCheckinsRoute
   '/api/public/hooks/purge-deletions': typeof ApiPublicHooksPurgeDeletionsRoute
+  '/api/public/hooks/watchman-response': typeof ApiPublicHooksWatchmanResponseRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -402,6 +412,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/bedtime-reminder'
     | '/api/public/hooks/missed-checkins'
     | '/api/public/hooks/purge-deletions'
+    | '/api/public/hooks/watchman-response'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -442,6 +453,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/bedtime-reminder'
     | '/api/public/hooks/missed-checkins'
     | '/api/public/hooks/purge-deletions'
+    | '/api/public/hooks/watchman-response'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -482,6 +494,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/bedtime-reminder'
     | '/api/public/hooks/missed-checkins'
     | '/api/public/hooks/purge-deletions'
+    | '/api/public/hooks/watchman-response'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -522,6 +535,7 @@ export interface RootRouteChildren {
   ApiPublicHooksBedtimeReminderRoute: typeof ApiPublicHooksBedtimeReminderRoute
   ApiPublicHooksMissedCheckinsRoute: typeof ApiPublicHooksMissedCheckinsRoute
   ApiPublicHooksPurgeDeletionsRoute: typeof ApiPublicHooksPurgeDeletionsRoute
+  ApiPublicHooksWatchmanResponseRoute: typeof ApiPublicHooksWatchmanResponseRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
@@ -768,6 +782,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksPurgeDeletionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/watchman-response': {
+      id: '/api/public/hooks/watchman-response'
+      path: '/api/public/hooks/watchman-response'
+      fullPath: '/api/public/hooks/watchman-response'
+      preLoaderRoute: typeof ApiPublicHooksWatchmanResponseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payments/webhook': {
       id: '/api/public/payments/webhook'
       path: '/api/public/payments/webhook'
@@ -845,6 +866,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksBedtimeReminderRoute: ApiPublicHooksBedtimeReminderRoute,
   ApiPublicHooksMissedCheckinsRoute: ApiPublicHooksMissedCheckinsRoute,
   ApiPublicHooksPurgeDeletionsRoute: ApiPublicHooksPurgeDeletionsRoute,
+  ApiPublicHooksWatchmanResponseRoute: ApiPublicHooksWatchmanResponseRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,

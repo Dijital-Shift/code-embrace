@@ -363,9 +363,15 @@ export type Database = {
           lane_id: string
           message_content: string | null
           notification_id: string
+          owner_notified_at: string | null
           partner_id: string
+          reached_out_at: string | null
+          reminder_sent_at: string | null
+          response_started_at: string | null
           sent_at: string | null
+          source_notification_id: string | null
           status: string
+          subject_watchman_id: string | null
           type: string
         }
         ComputedFields: never
@@ -377,9 +383,15 @@ export type Database = {
           lane_id: string
           message_content?: string | null
           notification_id?: string
+          owner_notified_at?: string | null
           partner_id: string
+          reached_out_at?: string | null
+          reminder_sent_at?: string | null
+          response_started_at?: string | null
           sent_at?: string | null
+          source_notification_id?: string | null
           status?: string
+          subject_watchman_id?: string | null
           type: string
         }
         Update: {
@@ -390,9 +402,15 @@ export type Database = {
           lane_id?: string
           message_content?: string | null
           notification_id?: string
+          owner_notified_at?: string | null
           partner_id?: string
+          reached_out_at?: string | null
+          reminder_sent_at?: string | null
+          response_started_at?: string | null
           sent_at?: string | null
+          source_notification_id?: string | null
           status?: string
+          subject_watchman_id?: string | null
           type?: string
         }
         Relationships: [
@@ -413,6 +431,20 @@ export type Database = {
           {
             foreignKeyName: "notifications_partner_id_fkey"
             columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "notifications_source_notification_id_fkey"
+            columns: ["source_notification_id"]
+            isOneToOne: false
+            referencedRelation: "notifications"
+            referencedColumns: ["notification_id"]
+          },
+          {
+            foreignKeyName: "notifications_subject_watchman_id_fkey"
+            columns: ["subject_watchman_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["user_id"]
@@ -751,6 +783,10 @@ export type Database = {
       is_path_watchman: {
         Args: { _path_id: string; _user_id: string }
         Returns: boolean
+      }
+      step_down_watchman: {
+        Args: { _path_id: string; _reason: string; _watchman_id: string }
+        Returns: string
       }
     }
     Enums: {
