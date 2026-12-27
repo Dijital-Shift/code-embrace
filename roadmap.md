@@ -1,4 +1,5 @@
 # Tasks
+- [x] Lighten The Watch: seven-day dots, one contact action per Path, no Alert History, quiet resting cards. 160 tests pass; 448px/1280px checks with simulated assignments confirmed one action for 15 alerts, resting exclusion and optional encouragement. Real-account contact saving remains unverified.
 - [ ] Accountability repair: persistent unanswered alerts, explicit contact confirmation, push-failure notices, and 12h/24h follow-up.
 - [ ] Confirmed Watchman step-down with 15–500 character reason and durable owner notice.
 - [ ] Confirmed Dashboard course extension/archive; fix archive navigation/cache and finished-course reactivation.

@@ -935,6 +935,7 @@ export const getPartnerView = createServerFn({ method: 'GET' })
       lanes: (lanes ?? []).map((l) => ({
         ...l,
         partner_relationship: relByPath.get(l.lane_id) ?? null,
+        today: localDate(ownerTimezones.get(l.user_id) ?? DEFAULT_TZ),
         upcoming: !pathIsDue(l, localDate(ownerTimezones.get(l.user_id) ?? DEFAULT_TZ), ownerTimezones.get(l.user_id) ?? DEFAULT_TZ),
         owner: ownerEmails.get(l.user_id) ?? null,
         latestAlert: latestAlert.get(l.lane_id) ?? null,

@@ -4,12 +4,13 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useId, useRef, useState } from "react";
 import { isEncouragementPending, scheduleEncouragementSend } from "@/lib/encouragement-send";
 import { Undo2, Send, Phone, MessageSquare, ChevronUp, ChevronDown, ShieldAlert } from "lucide-react";
-import { contactHaptic, revealWatchmanAlert, silenceIncidentRange, watchmanAlertName } from "@/lib/watchman-alert";
+import { contactHaptic, watchmanAlertName } from "@/lib/watchman-alert";
 import { getPartnerView, sendEncouragement, dismissWatchmanPrompt, acknowledgeWatchmanRemoval } from "@/lib/api.functions";
 import { AppLayout } from "@/components/AppLayout";
 import { WatchmanResponseActions } from "@/components/WatchmanResponseActions";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { buildWatchWeek } from "@/lib/watch-week";
 import { statusLabel } from "@/lib/status";
 import { WatchmanPushPrompt } from "@/components/WatchmanPushPrompt";
 import { ClaimInviteCard } from "@/components/ClaimInviteCard";
@@ -78,7 +79,6 @@ function Partner() {
   if (isLoading) return <p className="text-[#9e968a]">Loading…</p>;
   const lanes = data?.lanes ?? [];
   const todayCheckins = data?.todayCheckins ?? [];
-  const notifications = data?.notifications ?? [];
   const today = new Map(todayCheckins.map((c) => [c.lane_id, c]));
   const active = lanes.filter((l) => l.status === "active");
   const inactive = lanes.filter((l) => l.status !== "active");
@@ -173,7 +173,7 @@ function Partner() {
           <div className="flex flex-col gap-3">
             {needsYou.map((lane) => (
               <AssignmentCard
-                key={lane.lane_id} lane={lane} checkin={today.get(lane.lane_id)} statusColor={statusColor}
+                key={lane.lane_id} lane={lane} checkin={today.get(lane.lane_id)} statusColor={statusColor} history={data?.history ?? []}
                 defaultOpen sendFn={sendFn} onSent={() => qc.invalidateQueries({ queryKey: ["partner"] })}
               />
             ))}
@@ -187,7 +187,7 @@ function Partner() {
           <div className="flex flex-col gap-1.5">
             {quiet.map((lane) => (
               <AssignmentCard
-                key={lane.lane_id} lane={lane} checkin={today.get(lane.lane_id)} statusColor={statusColor}
+                key={lane.lane_id} lane={lane} checkin={today.get(lane.lane_id)} statusColor={statusColor} history={data?.history ?? []}
                 sendFn={sendFn} onSent={() => qc.invalidateQueries({ queryKey: ["partner"] })}
               />
             ))}
@@ -237,24 +237,6 @@ function Partner() {
       )}
 
 
-      {notifications.length > 0 && (
-        <section>
-          <div className="flex items-baseline justify-between gap-3 mb-3">
-            <p className="text-[0.65rem] text-[#a8a094] uppercase tracking-wider font-semibold">Alert History</p>
-            <p className="text-[0.7rem] text-[#948d80]">
-              <span className="text-[#f59e0b] font-semibold">{notifications.filter((n) => n.type !== "breach_report").length} silent</span>
-              <span className="mx-1.5">·</span>
-              <span className="text-[#f87171] font-semibold">{notifications.filter((n) => n.type === "breach_report").length} breach</span>
-            </p>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            {groupAlerts(notifications, lanes).map((g) => (
-              <AlertGroup key={g.key} group={g} />
-            ))}
-          </div>
-        </section>
-      )}
-
       {resting.length > 0 && (
         <section className="mt-10">
           <button
@@ -275,7 +257,7 @@ function Partner() {
               <div className="flex flex-col gap-1.5">
                 {resting.map((lane) => (
                   <AssignmentCard
-                    key={lane.lane_id} lane={lane} checkin={today.get(lane.lane_id)} statusColor={statusColor}
+                    key={lane.lane_id} lane={lane} checkin={today.get(lane.lane_id)} statusColor={statusColor} history={data?.history ?? []}
                     sendFn={sendFn} onSent={() => qc.invalidateQueries({ queryKey: ["partner"] })}
                   />
                 ))}
@@ -292,16 +274,17 @@ function Partner() {
  * One watched path. Urgent ones render expanded; quiet ones collapse to a
  * single line so watching several people stays readable.
  */
-export function AssignmentCard({ lane, checkin, statusColor, defaultOpen = false, sendFn, onSent }: {
-  lane: any; checkin: any; statusColor: Record<string, string>; defaultOpen?: boolean; sendFn: any; onSent: () => void;
+export function AssignmentCard({ lane, checkin, statusColor, defaultOpen = false, history = [], sendFn, onSent }: {
+  lane: any; checkin: any; statusColor: Record<string, string>; defaultOpen?: boolean; history?: { lane_id: string; checkin_date: string; status: string }[]; sendFn: any; onSent: () => void;
 }) {
   const c = lane.unansweredCheckin ?? checkin;
   const [open, setOpen] = useState(defaultOpen);
   const [sending, setSending] = useState(false);
   const detailsId = useId();
-  const todayLabel = lane.upcoming ? 'Starts tomorrow' : c ? statusLabel(c.status) : "Open";
-  const todayCol = c ? statusColor[c.status] ?? "#333" : "#948d80";
-  const needsContact = (lane.unansweredAlerts ?? []).length > 0;
+  const todayLabel = lane.upcoming ? "Starts tomorrow" : checkin ? statusLabel(checkin.status) : "Open";
+  const todayCol = checkin ? statusColor[checkin.status] ?? "#333" : "#948d80";
+  const needsContact = !lane.resting && (lane.unansweredAlerts ?? []).length > 0;
+  const week = lane.today ? buildWatchWeek(lane.today, history.filter((row) => row.lane_id === lane.lane_id), lane.starts_at) : [];
   const phone = lane.owner?.phone;
   const rel = lane.partner_relationship as string | null | undefined;
 
@@ -337,12 +320,15 @@ export function AssignmentCard({ lane, checkin, statusColor, defaultOpen = false
         </div>
       </Button>
 
+      {!lane.resting && week.length > 0 && <div role="img" aria-label={`Last 7 days: ${week.map((day) => `${day.date}: ${day.label}`).join(", ")}`} className="flex items-center gap-2 px-4 pb-3 text-stone">
+        <span className="text-[0.65rem] mr-1">Last 7 days</span>
+        {week.map((day) => <span key={day.date} title={`${day.date}: ${day.label}`} aria-hidden="true" className={`kp-trail-pip kp-trail-${day.mark}`} />)}
+      </div>}
       {open && (
         <div id={detailsId} className="px-4 pt-4 pb-4">
           {lane.resting && (
             <p className="text-xs text-[#948d80] mb-3 leading-relaxed">
-              This path is resting. Their history is all still here — you just won't get alerts
-              until they pick it back up.
+              This Path is resting. You’ll see a notice when they pick it back up.
             </p>
           )}
           {lane.notes && (
@@ -351,7 +337,7 @@ export function AssignmentCard({ lane, checkin, statusColor, defaultOpen = false
               <p className="text-xs text-[#ded8cc] whitespace-pre-wrap">{lane.notes}</p>
             </div>
           )}
-          {c?.status === "breached" && c.breach_explanation && (
+          {!lane.resting && c?.status === "breached" && c.breach_explanation && (
             <div className="kp-watch-explanation py-3 pl-3 pr-2 mb-4">
               <p className="text-xs text-destructive font-semibold mb-2 flex items-center gap-2"><ShieldAlert className="size-4 shrink-0" aria-hidden="true" />{c.late ? "Breach declared after check-in:" : "Breach explanation:"}</p>
               {c.late && <p className="text-xs text-muted-foreground mb-2 leading-relaxed">They first logged this day as Held. Ask what happened after they checked in.</p>}
@@ -368,8 +354,10 @@ export function AssignmentCard({ lane, checkin, statusColor, defaultOpen = false
             </div>
           )}
           {needsContact && !phone && <p className="text-xs text-[#9e968a] mb-3">No phone number on file — reach out another way.</p>}
-          <WatchmanResponseActions laneId={lane.lane_id} title={lane.title} alerts={lane.unansweredAlerts ?? []} disabled={sending} />
+          <WatchmanResponseActions laneId={lane.lane_id} title={lane.title} alerts={lane.resting ? [] : lane.unansweredAlerts ?? []} disabled={sending} />
+          {!lane.resting && <details className="mt-3 border-t border-border pt-2"><summary className="min-h-11 flex items-center cursor-pointer text-xs font-semibold text-primary">Send encouragement</summary>
           <EncourageBox laneId={lane.lane_id} title={lane.title} phone={needsContact ? phone : null} send={sendFn} alert={lane.latestAlert ?? null} onSent={onSent} onPendingChange={setSending} />
+          </details>}
         </div>
       )}
     </div>
@@ -455,128 +443,5 @@ export function EncourageBox({ laneId, title, phone, send, onSent, alert, onPend
       {queued && <div role="status" className="mt-2 flex items-center justify-between gap-2 text-xs text-primary"><span>Sending in 5 seconds…</span><Button type="button" variant="outline" size="sm" onClick={undoSend}><Undo2 />Undo Send</Button></div>}
       {err && <p role="alert" className="text-destructive text-[0.7rem] mt-1">{err}</p>}
     </form>
-  );
-}
-
-type AlertItem = { notification_id: string; type: string; sent_at: string | null; message_content: string | null; lane_id: string | null; late?: boolean };
-type AlertGroupData = { key: string; title: string; who: string | null; silent: number; breach: number; last: string | null; items: AlertItem[] };
-
-/** One line per path instead of a wall of near-identical alert cards. */
-function groupAlerts(notifications: any[], lanes: any[]): AlertGroupData[] {
-  const meta = new Map(lanes.map((l: any) => [l.lane_id, l]));
-  const groups = new Map<string, AlertGroupData>();
-  for (const n of notifications as AlertItem[]) {
-    const key = n.lane_id ?? "other";
-    const lane = n.lane_id ? meta.get(n.lane_id) : null;
-    let g = groups.get(key);
-    if (!g) {
-      g = {
-        key,
-        title: lane?.title ?? "Path",
-        who: lane ? watchmanAlertName(lane.owner) : null,
-        silent: 0, breach: 0, last: null, items: [],
-      };
-      groups.set(key, g);
-    }
-    if (n.type === "breach_report") g.breach++; else g.silent++;
-    if (!g.last && n.sent_at) g.last = n.sent_at;
-    g.items.push(n);
-  }
-  return [...groups.values()];
-}
-
-export function AlertGroup({ group }: { group: AlertGroupData }) {
-  const [open, setOpen] = useState(false);
-  const detailsId = useId();
-  const detailsRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const frame = requestAnimationFrame(() => revealWatchmanAlert(detailsRef.current));
-    return () => cancelAnimationFrame(frame);
-  }, [open]);
-  const parts: string[] = [];
-  if (group.silent) parts.push(`${group.silent} silent`);
-  if (group.breach) parts.push(`${group.breach} breach`);
-  const lastLabel = group.last
-    ? new Date(group.last).toLocaleDateString("en-US", { month: "short", day: "numeric" })
-    : null;
-
-  return (
-    <div className="kp-watch-card rounded-lg border border-action-stone-edge overflow-hidden">
-      <Button variant="ghost" type="button" aria-expanded={open} aria-controls={detailsId} onClick={() => setOpen((v) => !v)} className="kp-watch-header rounded-none w-full flex justify-between items-center gap-3 text-left px-4 py-3">
-        <div className="min-w-0">
-          <p className="text-sm text-[#ded8cc] truncate">
-            {group.title}{group.who ? <span className="text-[#948d80]"> · {group.who}</span> : null}
-          </p>
-          <p className="text-[0.7rem] text-[#948d80]">
-            {parts.join(", ")}{lastLabel ? ` — last ${lastLabel}` : ""}
-          </p>
-        </div>
-        <span className="text-xs text-primary font-semibold shrink-0 inline-flex items-center gap-1.5">{open ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}{open ? "Hide" : "Open"}</span>
-      </Button>
-
-      {open && <div id={detailsId} ref={detailsRef}><IncidentList items={group.items} /></div>}
-    </div>
-  );
-}
-
-type Incident = { key: string; kind: "breach" | "silent"; start: Date; end: Date; count: number; items: AlertItem[] };
-
-/** Back-to-back alerts of the same kind (within ~36h) become one incident. */
-function batchIncidents(items: AlertItem[]): Incident[] {
-  const sorted = items
-    .filter((n) => n.sent_at)
-    .flatMap((n) => n.sent_at ? [{ n, t: new Date(n.sent_at) }] : [])
-    .sort((a, b) => b.t.getTime() - a.t.getTime());
-  const out: Incident[] = [];
-  for (const { n, t } of sorted) {
-    const kind = n.type === "breach_report" ? "breach" : "silent";
-    const cur = out[out.length - 1];
-    if (cur && cur.kind === kind && cur.start.getTime() - t.getTime() <= 36 * 3600_000) {
-      cur.start = t; cur.count++; cur.items.push(n);
-    } else {
-      out.push({ key: n.notification_id, kind, start: t, end: t, count: 1, items: [n] });
-    }
-  }
-  // Include the private first silent day before the earliest alert, preserving
-  // the accumulated span for multi-alert incidents as well as isolated alerts.
-  for (const inc of out) {
-    if (inc.kind === "silent") inc.start = silenceIncidentRange(inc.count, inc.start).start;
-  }
-  return out;
-}
-
-function IncidentList({ items }: { items: AlertItem[] }) {
-  const [showAll, setShowAll] = useState(false);
-  const incidents = batchIncidents(items);
-  const visible = showAll ? incidents : incidents.slice(0, 3);
-  const fmt = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  return (
-    <div className="px-4 pb-3 flex flex-col gap-1.5">
-      {visible.map((i) => {
-        const breach = i.kind === "breach";
-        const range = fmt(i.start) === fmt(i.end) ? fmt(i.end) : `${fmt(i.start)} – ${fmt(i.end)}`;
-        const lateCount = i.items.filter((n) => n.late).length;
-        const label = breach
-          ? (i.count > 1
-            ? `${i.count} breaches${lateCount ? ` · ${lateCount} after check-in` : ""}`
-            : lateCount ? "Breach · after check-in" : "Breach")
-          : `Silent · ${i.count + 1} days`;
-        return (
-          <div key={i.key} className="flex justify-between items-center gap-3 px-3 py-2 rounded-md border border-[#2a2518]" style={{ background: "#0d0b06" }}>
-            <span className="flex items-center gap-2 min-w-0">
-              <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: breach ? "#f87171" : "#f59e0b" }} />
-              <span className="text-xs font-semibold truncate" style={{ color: breach ? "#f87171" : "#f59e0b" }}>{label}</span>
-            </span>
-            <span className="text-[0.7rem] text-[#948d80] shrink-0">{range}</span>
-          </div>
-        );
-      })}
-      {incidents.length > 3 && (
-        <button type="button" onClick={() => setShowAll((v) => !v)} className="text-[0.7rem] text-[#c9a84c] self-start mt-1">
-          {showAll ? "Show fewer" : `Show ${incidents.length - 3} earlier`}
-        </button>
-      )}
-    </div>
   );
 }
