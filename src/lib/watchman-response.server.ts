@@ -15,8 +15,8 @@ export async function saveOwnerAlertNotice(source: { notification_id: string; la
   const { data: profile } = await supabaseAdmin.from('profiles').select('first_name, last_name').eq('user_id', source.partner_id).maybeSingle();
   const name = watchmanAlertName(profile);
   const body = type === 'watchman_unreachable'
-    ? `The alert for ${name} on "${lane.title}" could not be delivered to a registered device. You can contact them directly.`
-    : `${name} hasn't confirmed reaching out about "${lane.title}" in 24 hours. They may have contacted you outside the app.`;
+    ? `${name} wasn't reached on "${lane.title}." Reach out directly.`
+    : `${name} hasn't confirmed reaching out on "${lane.title}."`;
   const { data: notice, error: noticeError } = await supabaseAdmin.from('notifications').insert({
     lane_id: source.lane_id, partner_id: lane.user_id, type, status: 'sent', channel: 'in_app',
     message_content: body, sent_at: new Date().toISOString(), source_notification_id: source.notification_id,
@@ -24,7 +24,7 @@ export async function saveOwnerAlertNotice(source: { notification_id: string; la
   }).select('notification_id').maybeSingle();
   if (noticeError && noticeError.code !== '23505') throw noticeError;
   if (notice) await pushSafely(lane.user_id, {
-    title: type === 'watchman_unreachable' ? 'Watchman alert could not be delivered' : 'Watchman response still unconfirmed',
+    title: type === 'watchman_unreachable' ? 'Alert not delivered' : 'No Watchman reply (24h)',
     body, url: '/dashboard',
   });
 }

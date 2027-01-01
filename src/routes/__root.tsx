@@ -15,6 +15,7 @@ import { SplashScreen, StaticSplash, SPLASH_BOOT_SCRIPT } from "@/components/Spl
 import { Toaster } from "@/components/ui/sonner";
 import { AppInstallProvider } from "@/components/AppInstallProvider";
 import { PendingInviteResume } from "@/components/PendingInviteResume";
+import { InstalledAppZoomLock } from "@/components/InstalledAppZoomLock";
 import { WatchReferralCapture } from "@/components/WatchReferralCapture";
 
 
@@ -179,6 +180,7 @@ function RootComponent() {
         <AppInstallProvider>
         <SplashScreen />
         <PendingInviteResume />
+        <InstalledAppZoomLock />
         <WatchReferralCapture />
         <Outlet />
         <UpdateAvailablePill />

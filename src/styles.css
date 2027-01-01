@@ -248,6 +248,14 @@ html.kp-splash body { overflow: hidden; }
 .kp-cat-sticky { position: sticky; top: 0; }
 .kp-login { overflow-anchor: none; }
 .kp-login input { font-size: 16px; }
+/* iPhone zooms the page when a focused field is under 16px. Read-only mock fields and the large code box keep their size. */
+@media (pointer: coarse) {
+  input:not([readonly], [type="checkbox"], [type="radio"], [type="range"], .text-xl),
+  textarea:not([readonly]),
+  select { font-size: 16px; }
+}
+/* Installed app only (see InstalledAppZoomLock): no pinch or double-tap zoom. */
+html.kp-installed { touch-action: pan-x pan-y; }
 .reactEasyCrop_CropArea { border-color: var(--color-primary) !important; }
 /* Phones: eight category chips are too tall to pin; let them scroll with the page. */
 @media (max-width: 600px) {

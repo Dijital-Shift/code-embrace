@@ -93,7 +93,7 @@ export function PathCategoryAccordion({
     <div>
       <div className="relative mb-3">
         <Search className="absolute left-3 top-3.5 size-4 text-primary" aria-hidden="true" />
-        <input type="search" aria-label="Search Paths" placeholder="Search Paths: alcohol, prayer, weed…" value={query} onChange={(e) => setQuery(e.target.value)} className="min-h-12 w-full rounded-md border border-action-gold-edge bg-card pl-10 pr-12 text-sm text-foreground placeholder:text-stone [&::-webkit-search-cancel-button]:appearance-none" />
+        <input type="search" aria-label="Search Paths" placeholder="Search Paths: alcohol, prayer, weed…" value={query} onChange={(e) => setQuery(e.target.value)} className="min-h-12 w-full rounded-md border border-action-gold-edge bg-card pl-10 pr-12 text-sm text-foreground placeholder:text-sm placeholder:text-stone [&::-webkit-search-cancel-button]:appearance-none" />
         {query && <Button variant="ghost" size="icon" aria-label="Clear search" className="absolute right-1 top-1 size-10 text-stone" onClick={() => setQuery("")}><X /></Button>}
       </div>
       {!searching && <>

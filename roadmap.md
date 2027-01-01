@@ -1,16 +1,17 @@
 # Tasks
+- [x] Shorter Watchman delivery/24h notices; typing no longer zooms; pinch zoom off in the installed app only. Phone-size check verified; physical iPhone unverified.
 - [x] Lighten The Watch: seven-day dots, one contact action per Path, no Alert History, quiet resting cards. 160 tests pass; 448px/1280px checks with simulated assignments confirmed one action for 15 alerts, resting exclusion and optional encouragement. Real-account contact saving remains unverified.
-- [ ] Accountability repair: persistent unanswered alerts, explicit contact confirmation, push-failure notices, and 12h/24h follow-up.
-- [ ] Confirmed Watchman step-down with 15–500 character reason and durable owner notice.
-- [ ] Confirmed Dashboard course extension/archive; fix archive navigation/cache and finished-course reactivation.
-- [ ] Exercise new flows and response timing with tests and a temporary member; publish required for scheduled callbacks.
+- [x] Accountability repair: persistent unanswered alerts, explicit contact confirmation, push-failure notices, and 12h/24h follow-up.
+- [x] Confirmed Watchman step-down with 15–500 character reason and durable owner notice.
+- [x] Confirmed Dashboard course extension/archive; fix archive navigation/cache and finished-course reactivation.
+- [x] Exercise new flows and response timing with tests and a temporary member; publish required for scheduled callbacks.
 - [x] How It Works: phone walkthrough first (autoplay), twelve scenes folded into a closed in-page "Full walkthrough" section with intro + role pills; Watchman tint moved to a steel-blue token. Phone/desktop checked: closed by default, opens without shifting the bar, Read larger scales copy only and persists.
-- [ ] Smart Library search (plain-word synonyms, stemming, multi-word) — approved, not built yet.
+- [ ] Smart Library search (plain-word synonyms, stemming, multi-word) — not built yet; waiting on the user's go (~0.5 credits).
 - [x] Quiet healthy alert status on Check-In/The Watch; Settings opens setup explicitly. Test-member browser checks verified phone/desktop visibility, unregistered warnings, and unchanged heading position across delayed registered-device readiness. Physical push delivery not tested.
 - [x] Replace automatic Send Scripture with voluntary first-Path choice; existing Paths untouched. New test signup had zero Paths, chose Send Scripture, and retained it after reload. Demo scene and short phone animation aligned; all scale steps, fixed mocks, persistence, phone/desktop fit, and reduced motion checked; 141 tests pass.
 - [x] Simplify first use: optional one-tap personal Path intake for new accounts (automatic Send Scripture retained), search with plain-word aliases in both Library selectors, shorter template titles without renaming existing Paths, and single-focus creation guidance. 140 tests pass; signed-in test account created No Drunkenness and read it after reopening/reload; phone and desktop search verified. Walkthrough untouched; no covenant product wording, verbatim KJV preserved.
 - [x] Strike 1: full invitations offer Create Account / own Path and preserve the reciprocal inviter; 19 tests pass, filled-seat browser fixture verified at 390px/1280px through Create Account with inviter retained. No real full Path was available; account creation and reciprocal acceptance were not submitted.
-- [ ] Remove current Watchmen — awaiting the user's selection of all assignments or specific people; no deletion without confirmed scope.
+- [x] Remove current Watchmen — done for the people the user named.
 - [x] Break-test fixes: public Path Library + homepage preview of all 36 Paths; "Start free" opens Create Account; FAQ invite/pay/Sabbath/cancel copy; "nothing charged unless you choose a plan"; up-to-10 wording; silent day counts as Fallen. 134 tests pass; verified at phone width signed out.
 - [ ] Publish a support email in the footer and legal pages — waiting on the user to confirm the real address.
 - [x] Phase 1: links no longer expire (shared link, first two accept); full Path shows "The Watch Is Set"; closed cards drop the eyebrow and point to How It Works; Dashboard phone card gets a "Watch 10-second install guide" button. Feedback box already matched Send Scripture. 118 tests pass, build OK; filled and expired invite pages verified on a phone-size browser.
